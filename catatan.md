@@ -200,11 +200,11 @@ Ambil definisi terbaru: `select pg_get_functiondef('public.save_sale(jsonb)'::re
 
 ## 9. Masalah terbuka
 - 49 barang masih berharga 0 — perlu diisi di menu Barang & Harga.
-- Sebagian besar hitungan stok 20 Des belum berisi harga beli (HPP 0), sehingga laba barang itu masih terlihat terlalu besar.
+- Sebagian besar hitungan stok 20 Des belum berisi harga beli (HPP 0); 57% omzet berasal dari baris tanpa harga beli, sehingga laba barang itu masih terlihat terlalu besar.
 - Isi satuan yang belum pasti (dibiarkan 1): Agar-Agar Plain box, Telur Puyuh kg↔butir, Tempe papan, Lada Putih Bubuk Ladaku Sachet (renceng/pax/dus), Bun Burger pax, Pala Butir, Ampas Kelapa, Daun Pandan. Disimpulkan dari harga, mohon dicek: Tepung Panir Crumble & Bubble Crumb sak 10 kg.
 - Perlu dicek fisik: Minyak Kita (300 liter), Beras SPHP (100 sak), Gula Jawa (374 kg) — catatan jual & hitungannya tidak cocok.
 - HPP Susu Ultra 125ml dikosongkan (asalnya dari Barang Masuk yang sudah batal dan keliru).
-- 481 nota tercatat belum lunas: belum dibayar atau belum dicatat? Nota kembar **tidak** dibatalkan (keputusan pemilik).
+- 502 nota tercatat belum lunas (Rp1,83 miliar): belum dibayar atau belum dicatat? Nota kembar **tidak** dibatalkan (keputusan pemilik).
 
 ---
 
