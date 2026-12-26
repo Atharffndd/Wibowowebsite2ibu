@@ -12,6 +12,7 @@ import { CustomerModal } from "@/components/CustomerModal";
 
 export default function PelangganPage() {
   const [q, setQ] = useState("");
+  const [showInactive, setShowInactive] = useState(false);
   const [edit, setEdit] = useState<Customer | "new" | null>(null);
 
   const { data, error, loading, reload } = useAsync(async () => {
@@ -29,8 +30,8 @@ export default function PelangganPage() {
 
   const rows = useMemo(() => {
     const s = q.trim().toLowerCase();
-    return (data?.customers ?? []).filter((c) => !s || c.name.toLowerCase().includes(s) || (c.phone ?? "").includes(s));
-  }, [data, q]);
+    return (data?.customers ?? []).filter((c) => (showInactive || c.active) && (!s || c.name.toLowerCase().includes(s) || (c.phone ?? "").includes(s)));
+  }, [data, q, showInactive]);
 
   return (
     <>
@@ -59,9 +60,14 @@ export default function PelangganPage() {
         }
       />
       <Card>
-        <Field label="Cari nama / telepon" className="mb-4 max-w-md">
-          <Input value={q} onChange={(e) => setQ(e.target.value)} />
-        </Field>
+        <div className="flex flex-wrap items-end gap-3 mb-4">
+          <Field label="Cari nama / telepon" className="flex-1 min-w-52 max-w-md">
+            <Input value={q} onChange={(e) => setQ(e.target.value)} />
+          </Field>
+          <label className="flex items-center gap-2 text-sm pb-2">
+            <input type="checkbox" checked={showInactive} onChange={(e) => setShowInactive(e.target.checked)} /> Tampilkan nonaktif
+          </label>
+        </div>
         <ErrorBox error={error} />
         {loading && !data ? (
           <Loading />
@@ -88,6 +94,7 @@ export default function PelangganPage() {
                       <Link href={`/pelanggan/${c.id}`} className="text-brand font-medium hover:underline">
                         {c.name}
                       </Link>
+                      {!c.active && <span className="text-xs text-muted"> · nonaktif</span>}
                       {c.address && <div className="text-xs text-muted truncate max-w-64">{c.address}</div>}
                     </td>
                     <td>{c.phone || "-"}</td>
