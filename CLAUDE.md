@@ -19,6 +19,7 @@ Bahasa tampilan & komunikasi dengan pemilik: **Bahasa Indonesia**. Mata uang Rup
 - Nomor nota `INV/YYYY/MM/NNNN` (reset tiap bulan). PPN tidak dipakai. HPP rata-rata tertimbang.
 - Surat Jalan dari nota atau **tanpa nota** (`delivery_note_items`, nomor `SJ/YYYY/MM/NNNN`, tidak mengurangi stok); kendaraan Mobil/Pick-up; B 2914 WFK / R 8287 AM / Z 9016 HB.
 - **Satu "Harga jual" per satuan** (opsi grosir/eceran dihapus; `price_retail` = `price_wholesale`).
+- **Nama barang baku** (26 Des 2026): Jenis + Merek + Varian + Ukuran, mis. "Susu Ultra Full Cream 125ml", "Ketumbar Bubuk Desaku 100gr". Satuan (dus/pcs/kg) TIDAK ditulis di nama; satu barang = satu nama, beda kemasan = satuan dengan isi (faktor). Satuan dasar = yang terkecil.
 - **Ketik baru:** pelanggan/supplier/barang belum terdaftar boleh diketik langsung di Nota, Barang Masuk, Retur & Surat Jalan tanpa nota; tersimpan otomatis saat disimpan (`resolve_new`, `c_auto_stock = false` karena stok boleh minus).
 - Data awal: 605 barang & 89 pelanggan dari Excel pemilik; supplier masih kosong.
 

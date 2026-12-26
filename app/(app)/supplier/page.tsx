@@ -11,6 +11,7 @@ import { Button, Card, Empty, ErrorBox, Field, Input, Loading, Modal, PageHeader
 
 export default function SupplierPage() {
   const [q, setQ] = useState("");
+  const [showInactive, setShowInactive] = useState(false);
   const [edit, setEdit] = useState<Supplier | "new" | null>(null);
   const [view, setView] = useState<Supplier | null>(null);
 
@@ -38,16 +39,21 @@ export default function SupplierPage() {
 
   const rows = useMemo(() => {
     const s = q.trim().toLowerCase();
-    return (data?.suppliers ?? []).filter((c) => !s || c.name.toLowerCase().includes(s));
-  }, [data, q]);
+    return (data?.suppliers ?? []).filter((c) => (showInactive || c.active) && (!s || c.name.toLowerCase().includes(s)));
+  }, [data, q, showInactive]);
 
   return (
     <>
       <PageHeader title="Supplier" subtitle="Data supplier, kontak, rekening, total pembelian & hutang." actions={<Button onClick={() => setEdit("new")}>+ Supplier</Button>} />
       <Card>
-        <Field label="Cari" className="mb-4 max-w-md">
-          <Input value={q} onChange={(e) => setQ(e.target.value)} />
-        </Field>
+        <div className="flex flex-wrap items-end gap-3 mb-4">
+          <Field label="Cari" className="flex-1 min-w-52 max-w-md">
+            <Input value={q} onChange={(e) => setQ(e.target.value)} />
+          </Field>
+          <label className="flex items-center gap-2 text-sm pb-2">
+            <input type="checkbox" checked={showInactive} onChange={(e) => setShowInactive(e.target.checked)} /> Tampilkan nonaktif
+          </label>
+        </div>
         <ErrorBox error={error} />
         {loading && !data ? (
           <Loading />
@@ -75,6 +81,7 @@ export default function SupplierPage() {
                       <button className="text-brand font-medium hover:underline text-left" onClick={() => setView(s)}>
                         {s.name}
                       </button>
+                      {!s.active && <span className="text-xs text-muted"> · nonaktif</span>}
                       {s.address && <div className="text-xs text-muted">{s.address}</div>}
                     </td>
                     <td>
