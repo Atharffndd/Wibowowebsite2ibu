@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { sb } from "@/lib/supabase";
 import { num, tglPendek, today } from "@/lib/format";
-import { Button, ErrorBox, Field, Input, Modal, NumInput, Select, Table } from "./ui";
+import { Badge, Button, ErrorBox, Field, Input, Modal, NumInput, Select, Table } from "./ui";
 
 export type Payment = { id: string; date: string; amount: number; method: string; notes: string | null };
 
@@ -86,7 +86,8 @@ export function PaymentModal({
   );
 }
 
-export function PaymentList({ payments, onDeleted }: { payments: Payment[]; onDeleted: () => void }) {
+/** batal = nota/BM sudah dibatalkan: uangnya ikut batal, catatan tetap ada */
+export function PaymentList({ payments, onDeleted, batal }: { payments: Payment[]; onDeleted: () => void; batal?: boolean }) {
   if (payments.length === 0) return <div className="text-sm text-muted">Belum ada pembayaran.</div>;
   async function del(id: string) {
     if (!confirm("Hapus pembayaran ini?")) return;
@@ -109,14 +110,21 @@ export function PaymentList({ payments, onDeleted }: { payments: Payment[]; onDe
           <tr key={p.id}>
             <td>
               {tglPendek(p.date)}
+              {batal && (
+                <div>
+                  <Badge tone="bad">Batal</Badge>
+                </div>
+              )}
               {p.notes && <div className="text-xs text-muted">{p.notes}</div>}
             </td>
             <td className="capitalize">{p.method}</td>
-            <td className="num">{num(p.amount)}</td>
+            <td className={batal ? "num line-through text-muted" : "num"}>{num(p.amount)}</td>
             <td className="text-right">
-              <Button variant="ghost" size="sm" onClick={() => del(p.id)}>
-                Hapus
-              </Button>
+              {!batal && (
+                <Button variant="ghost" size="sm" onClick={() => del(p.id)}>
+                  Hapus
+                </Button>
+              )}
             </td>
           </tr>
         ))}

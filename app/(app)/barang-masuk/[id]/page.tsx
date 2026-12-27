@@ -31,11 +31,12 @@ export default function PurchaseDetail() {
   if (loading && !data) return <Loading />;
   if (error || !data) return <ErrorBox error={error ?? "Tidak ditemukan"} />;
   const { p, items, payments } = data;
-  const remaining = balance(p);
+  const batal = p.status === "batal"; // BM batal: uangnya ikut batal
+  const remaining = batal ? 0 : balance(p);
   const whName = (id: string) => warehouses.find((w) => w.id === id)?.name ?? "-";
 
   async function cancel() {
-    if (!confirm(`Batalkan ${p.number}? Stok yang masuk akan dikurangi kembali.`)) return;
+    if (!confirm(`Batalkan ${p.number}? Stok yang masuk akan dikurangi kembali${Number(p.paid_amount) > 0 ? ` dan pembayaran ${rp(p.paid_amount)} ikut batal` : ""}.`)) return;
     const { error } = await sb().rpc("cancel_document", { p_kind: "purchase", p_id: p.id });
     if (error) alert(error.message);
     else reload();
@@ -130,12 +131,12 @@ export default function PurchaseDetail() {
           <div className="text-sm space-y-1 mb-3">
             <Row label="Total" value={rp(p.total)} />
             {Number(p.return_amount) > 0 && <Row label="Retur" value={"-" + rp(p.return_amount)} />}
-            <Row label="Dibayar" value={rp(p.paid_amount)} />
+            <Row label="Dibayar" value={rp(batal ? 0 : p.paid_amount)} />
             <Row label="Sisa hutang" value={rp(Math.max(remaining, 0))} />
             {p.due_date && <Row label="Jatuh tempo" value={tanggal(p.due_date)} />}
             {remaining > 0 && p.payment_plan && <Row label="Rencana bayar" value={p.payment_plan} />}
           </div>
-          <PaymentList payments={payments} onDeleted={reload} />
+          <PaymentList payments={payments} onDeleted={reload} batal={batal} />
         </Card>
       </div>
       {payOpen && <PaymentModal open onClose={() => setPayOpen(false)} kind="purchase" docId={p.id} docLabel={p.number} remaining={remaining} onSaved={reload} />}

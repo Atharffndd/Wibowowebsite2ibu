@@ -54,12 +54,13 @@ export default function NotaDetail() {
   if (error || !data) return <ErrorBox error={error ?? "Nota tidak ditemukan"} />;
   const { sale, items, payments, phone, deliveryNotes } = data;
   const activeSJ = deliveryNotes.filter((d) => d.status === "aktif");
-  const remaining = balance(sale);
+  const batal = sale.status === "batal"; // nota batal: uangnya ikut batal
+  const remaining = batal ? 0 : balance(sale);
   // dua baris yang menyertai PDF di WhatsApp
   const waSummary = `Nota ${sale.number}${sale.customer_name ? ` (${sale.customer_name})` : ""}\n${settings.company_name} Supplier · Total ${rp(sale.total)}`;
 
   async function cancel() {
-    if (!confirm(`Batalkan nota ${sale.number}? Stok akan dikembalikan.`)) return;
+    if (!confirm(`Batalkan nota ${sale.number}? Stok akan dikembalikan${Number(sale.paid_amount) > 0 ? ` dan pembayaran ${rp(sale.paid_amount)} ikut batal` : ""}.`)) return;
     const { error } = await sb().rpc("cancel_document", { p_kind: "sale", p_id: sale.id });
     if (error) alert(error.message);
     else reload();
@@ -192,12 +193,12 @@ export default function NotaDetail() {
             <div className="text-sm space-y-1 mb-3">
               <Line label="Total" value={rp(sale.total)} />
               {Number(sale.return_amount) > 0 && <Line label="Retur" value={"-" + rp(sale.return_amount)} />}
-              <Line label="Dibayar" value={rp(sale.paid_amount)} />
+              <Line label="Dibayar" value={rp(batal ? 0 : sale.paid_amount)} />
               <Line label="Sisa" value={rp(Math.max(remaining, 0))} bold />
               {sale.due_date && <Line label="Jatuh tempo" value={tanggal(sale.due_date)} />}
               {remaining > 0 && sale.payment_plan && <Line label="Rencana bayar" value={sale.payment_plan} />}
             </div>
-            <PaymentList payments={payments} onDeleted={reload} />
+            <PaymentList payments={payments} onDeleted={reload} batal={batal} />
           </Card>
           <Card title="Laba nota ini">
             <div className="text-sm space-y-1">
