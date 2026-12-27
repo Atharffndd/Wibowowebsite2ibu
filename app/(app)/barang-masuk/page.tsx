@@ -65,7 +65,7 @@ export default function BarangMasukList() {
                 <th>No.</th>
                 <th>Tanggal</th>
                 <th className="hidden md:table-cell">Supplier</th>
-                <th>Gudang</th>
+                <th className="hidden xl:table-cell">Gudang</th>
                 <th className="text-right">Total</th>
                 <th className="text-right">Sisa hutang</th>
                 <th>Status</th>
@@ -85,7 +85,7 @@ export default function BarangMasukList() {
                   </td>
                   <td>{tglPendek(p.date)}</td>
                   <td className="hidden md:table-cell">{p.supplier_name || "-"}</td>
-                  <td>{wh(p.warehouse_id)}</td>
+                  <td className="hidden xl:table-cell">{wh(p.warehouse_id)}</td>
                   <td className="num">{num(p.total)}</td>
                   <td className="num">{p.status === "aktif" ? num(Math.max(balance(p), 0)) : "-"}</td>
                   <td>{payStatus(p)}</td>
@@ -103,7 +103,7 @@ export default function BarangMasukList() {
                 {open.includes(p.id) && (
                   <tr>
                     <td colSpan={8} className="bg-slate-50">
-                      <div className="sticky left-3 max-w-[calc(100vw-4.5rem)] space-y-2">
+                      <div className="sticky left-3 max-w-[calc(100vw-6rem)] lg:max-w-[calc(100vw-21rem)] space-y-2">
                         {p.purchase_items.map((it) => (
                           <div key={it.id} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 md:grid-cols-[minmax(0,1fr)_7rem_12rem_9rem]">
                             <span className="font-medium">{it.name}</span>
