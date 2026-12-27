@@ -66,6 +66,7 @@ function NotaForm() {
           ]);
           if (e1 || e2) throw e1 || e2;
           const sale = s as Sale;
+          if (!sale.payment_plan) throw new Error("Nota lama tidak bisa diubah. Batalkan nota ini, lalu buat nota baru.");
           setNumber(sale.number);
           setDate(sale.date);
           setCustomerId(sale.customer_id ?? "");
@@ -205,7 +206,7 @@ function NotaForm() {
     <>
       <PageHeader
         title={editId ? `Ubah Nota ${number}` : "Nota Baru"}
-        subtitle={editId ? "Perubahan akan memperbarui stok otomatis." : `Nomor otomatis: ${settings.invoice_prefix}/${date.slice(0, 4)}/${date.slice(5, 7)}/xxxx`}
+        subtitle={editId ? "Perubahan akan memperbarui stok otomatis. Stok gudang tidak boleh minus." : `Nomor otomatis: ${settings.invoice_prefix}/${date.slice(0, 4)}/${date.slice(5, 7)}/xxxx`}
       />
       <div className="grid lg:grid-cols-3 gap-4">
         <div className="lg:col-span-2 space-y-4">
@@ -226,9 +227,9 @@ function NotaForm() {
             </div>
           </Card>
           <Card title="Barang">
-            <ItemsEditor items={items} setItems={setItems} products={products} priceFor={priceFor} warehouses={warehouses} stockAll={stockAll} checkStock priceLabel="Harga jual" hint={hint} allowNew />
+            <ItemsEditor items={items} setItems={setItems} products={products} priceFor={priceFor} warehouses={warehouses} stockAll={stockAll} checkStock priceLabel="Harga jual" hint={hint} />
             <p className="text-xs text-muted mt-3">
-              Harga otomatis: {customer ? "harga khusus pelanggan → " : ""}harga jual barang. Harga tetap bisa diubah manual per nota.
+              Harga otomatis: {customer ? "harga khusus pelanggan → " : ""}harga jual barang. Harga tetap bisa diubah manual per nota. Barang belum ada di daftar? Catat dulu di Barang Masuk.
             </p>
           </Card>
           <Card>

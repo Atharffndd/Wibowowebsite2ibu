@@ -114,9 +114,12 @@ export default function NotaDetail() {
               <Button variant="secondary" onClick={() => router.push(`/surat-jalan/baru?nota=${sale.id}`)}>
                 🚛 Buat Surat Jalan
               </Button>
-              <Button variant="secondary" onClick={() => router.push(`/nota/baru?id=${sale.id}`)}>
-                Ubah
-              </Button>
+              {/* nota lama (sebelum aturan 27 Des 2026) terkunci: hanya bisa dibatalkan */}
+              {sale.payment_plan && (
+                <Button variant="secondary" onClick={() => router.push(`/nota/baru?id=${sale.id}`)}>
+                  Ubah
+                </Button>
+              )}
               <Button variant="secondary" onClick={() => router.push(`/retur?sale=${sale.id}`)}>
                 Retur
               </Button>

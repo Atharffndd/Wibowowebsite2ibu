@@ -42,7 +42,7 @@ Catatan kuota: org Supabase "Atharffndd" paket free = maks 2 project aktif (tiga
 
 ## 3. Keputusan pemilik (JANGAN diubah tanpa diminta)
 
-1. **Nota & Surat Jalan tetap bisa dibuat walaupun stok 0.** Stok boleh minus; di form tampil peringatan **kuning** "stok kurang — tetap bisa disimpan". Tidak ada trigger stok tidak boleh minus.
+1. **Nota ditolak jika stok gudang kurang** (pilihan pemilik 27 Des 2026, menggantikan "nota boleh dibuat walaupun stok 0"). Diperiksa di `save_sale_ex`.
 2. **Laba ditulis kondisi riil:** nota yang dibuat saat belum ada HPP tercatat modal 0; begitu ada Barang Masuk/Stok awal, modal nota-nota itu otomatis diisi HPP terbaru (laba langsung terhitung).
 3. **Tanpa login sama sekali** (policy `open_all`, `is_staff()` = true, Vercel SSO mati). Tidak ingin mengganti password.
 4. **Data tidak pernah dihapus** (void/active/status batal). Query item `active = true`, mutasi `void = false`.
@@ -92,7 +92,7 @@ lib/
   supabase.ts           client + fetchAll (lewati limit 1000 baris)
   hooks.ts              useAsync, loadProducts/Customers/Suppliers, loadStockAll
   types.ts, format.ts (rp, tanggal Indonesia), excel.ts
-supabase/migrations/    0001,0002,0004,0005 (dari Tiga Putra) + 0006_wibowo_perbedaan + 0007_ketik_baru_sj_mandiri + 0008 satuan standar + 0009_dashboard_report + 0010_statistik_dan_indeks + 0011_gabung_barang_pelanggan_sekali_jalan + 0012_standarisasi_nama_satuan_stok_sekali_jalan + 0014_aturan_nota_barang_masuk + 0013_laporan_nama_baku (Dashboard & Laporan memakai nama baku) (diterapkan lewat MCP)
+supabase/migrations/    0001,0002,0004,0005 (dari Tiga Putra) + 0006_wibowo_perbedaan + 0007_ketik_baru_sj_mandiri + 0008 satuan standar + 0009_dashboard_report + 0010_statistik_dan_indeks + 0011_gabung_barang_pelanggan_sekali_jalan + 0012_standarisasi_nama_satuan_stok_sekali_jalan + 0015_kunci_stok_dan_nota_lama + 0014_aturan_nota_barang_masuk + 0013_laporan_nama_baku (Dashboard & Laporan memakai nama baku) (diterapkan lewat MCP)
 public/ttd.png          cap Kios Wibowo + tanda tangan
 ```
 
@@ -172,7 +172,7 @@ Ambil definisi terbaru: `select pg_get_functiondef('public.save_sale(jsonb)'::re
 - **Vercel API** untuk project ini dipanggil **tanpa** `teamId` (dengan teamId → 403).
 - Next.js 16: halaman yang memakai `useSearchParams` dibungkus `<Suspense>`; file `page.tsx` hanya boleh export default (komponen bersama taruh di `components/`).
 - Batas 1000 baris PostgREST → gunakan `fetchAll`.
-- **Tidak ada pengaman stok minus** di Wibowo (beda dengan Tiga Putra). Jangan pasang trigger `stock_nonnegative` tanpa diminta.
+- **Pengaman stok Wibowo hanya di nota** (`save_sale_ex`), bukan trigger seperti Tiga Putra: koreksi/batal Barang Masuk dan retur pembelian masih bisa membuat stok minus. Jangan pasang trigger `stock_nonnegative` tanpa diminta.
 - Pemilik bisa sedang memakai website saat Claude bekerja → **cek ulang data terbaru sebelum memperbaiki data**.
 - Perbaikan data dilakukan lewat fungsi resmi (`save_purchase`, `save_sale`, `save_adjustment`) agar HPP & stok konsisten — bukan UPDATE langsung ke mutasi.
 
@@ -196,6 +196,7 @@ Ambil definisi terbaru: `select pg_get_functiondef('public.save_sale(jsonb)'::re
 - 26 Des 2026 — **Standarisasi data tahap 1** (disetujui pemilik; migrasi `0011_gabung_barang_pelanggan_sekali_jalan`): 51 barang dobel digabung ke barang utamanya (916 → 865 aktif), 11 pelanggan dobel digabung (180 → 169 aktif), ejaan 79 nama barang & 6 nama pelanggan dirapikan. Yang pindah hanya `product_id` / `customer_id`; nama, harga, total, dan modal di nota lama tidak berubah. Barang/pelanggan dobel = `active=false` dengan catatan "Digabung ke …". Harga barang utama dipertahankan, kecuali Tepung Maizena Rosebrand per bal (10.000 → 95.000, dari kembarannya); Saos Tomat Delmonte 1kg memakai harga kg 20.000 (bukan 120.000). Cadangan lengkap + peta penggabungan di schema `bak_gabung` (tertutup dari API; cara mengembalikan ada di bawah file migrasi). Halaman Pelanggan kini menyembunyikan yang nonaktif (centang **Tampilkan nonaktif**).
 - 26 Des 2026 — **Standarisasi data tahap 2** (disetujui pemilik; migrasi `0012_standarisasi_nama_satuan_stok`): (1) nama baku **Jenis + Merek + Varian + Ukuran** (merek seperti Desaku, Daun, Kupu ditulis setelah jenis; satuan tidak ditulis di nama); (2) 95 barang dobel digabung + 6 catatan salah ketik dinonaktifkan (865 → 764 aktif); Gula Merah = Gula Jawa, sedangkan Beras Sak Biru ≠ Rawon, Ketumbar 100gr ≠ Desaku, Garam Daun ≠ Garam; (3) isi satuan diisi (telur krat/peti 10 kg, Rosebrand 2 liter 6/dus, minyak 1 liter 12/dus, susu 125/115ml 40/dus, dst.; dikonfirmasi pemilik: krat 10 kg & Rosebrand 2 liter isi 6; lainnya disimpulkan dari perbandingan harga); 35 baris nota yang satuannya salah tulis dibetulkan **isinya saja**, tulisan nota tetap; (4) HPP dihitung ulang: modal nota 1,396 M → 1,989 M (sebelumnya 1 dus dihitung semodal 1 pcs); (5) stok = hitungan 20 Des dikurangi penjualan sesudahnya, barang yang belum dihitung = 0 (dicatat sebagai mutasi `adjust`); (6) supplier yang berupa jenis barang → "Stok Awal", Rita Desaku/Rita Kupu → "Rita"; (7) semua nota terhubung ke pelanggan. Nama, satuan, harga, total, pembayaran di nota lama tidak berubah. Cadangan + daftar kerja di schema `bak_satuan` (tertutup dari API). Halaman Supplier kini menyembunyikan yang nonaktif.
 - 27 Des 2026 — **Menu baru, syarat nota, isi Barang Masuk** (migrasi `0014_aturan_nota_barang_masuk`). Menu kiri (selalu terbuka): **Nota** (Nota Penjualan, Surat Jalan) · **Gudang** (Ketersediaan Stok, Barang Masuk, Retur) · **Keuangan** (Tagihan Pelanggan, Hutang ke Supplier, Laporan & Biaya) · **Data** (Pelanggan, Supplier, Barang & Harga, Pengaturan). Biaya Operasional menjadi tab di Laporan (`LaporanTabs`; alamat `/biaya` tetap). "Piutang" di layar diganti "Tagihan". Daftar Barang Masuk: tombol **Lihat** membuka barang, jumlah, harga beli tanpa pindah halaman. Status dokumen belum lunas yang punya tanggal = "Tempo dd/mm". Aturan wajib isi: lihat CLAUDE.md "Syarat nota baru".
+- 27 Des 2026 — **Stok dikunci di nota, nota lama terkunci** (migrasi `0015_kunci_stok_dan_nota_lama`): stok kurang = nota ditolak; nota lama hanya bisa dibatalkan (bayar/retur/Surat Jalan tetap bisa). Saat dipasang baru 95 dari 764 barang punya stok: pemilik perlu mengisi stok awal/opname.
 
 ---
 

@@ -156,7 +156,7 @@ export function ItemsEditor({
   warehouses: Warehouse[];
   /** stockAll[productId][warehouseId] dalam satuan dasar */
   stockAll?: StockAll;
-  /** true = barang keluar (nota, retur pembelian): tandai merah jika stok gudang kurang (Wibowo: sementara masih boleh disimpan sampai stok dihitung lengkap) */
+  /** true = barang keluar (nota, retur pembelian): tandai merah jika stok gudang kurang */
   checkStock?: boolean;
   priceLabel?: string;
   hint?: (it: LineItem) => React.ReactNode;
@@ -300,7 +300,7 @@ export function ItemsEditor({
                           {p?.base_unit}
                         </span>
                       )}
-                      {short && <span className="text-red-600 font-medium">stok {whCode(it.warehouse_id)} kurang {fq(need - avail)}. Catat Barang Masuk dulu (sementara masih bisa disimpan)</span>}
+                      {short && <span className="text-red-600 font-medium">stok {whCode(it.warehouse_id)} kurang {fq(need - avail)}</span>}
                       {it.factor !== 1 && (
                         <span>
                           = {fq(it.qty * it.factor)} {p?.base_unit}
