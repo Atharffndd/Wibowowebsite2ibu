@@ -188,7 +188,7 @@ export default function NotaDetail() {
               </div>
             )}
           </Card>
-          <Card title="Pembayaran" actions={sale.status === "aktif" && remaining > 0 && <Button size="sm" onClick={() => setPayOpen(true)}>+ Bayar</Button>}>
+          <Card title="Pembayaran" actions={sale.status === "aktif" && remaining > 0 && <Button size="sm" onClick={() => setPayOpen(true)}>Tandai Lunas</Button>}>
             <div className="text-sm space-y-1 mb-3">
               <Line label="Total" value={rp(sale.total)} />
               {Number(sale.return_amount) > 0 && <Line label="Retur" value={"-" + rp(sale.return_amount)} />}

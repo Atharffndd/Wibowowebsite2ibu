@@ -125,12 +125,14 @@ export function Outstanding({ kind }: { kind: "sale" | "purchase" }) {
             <thead>
               <tr>
                 <th>No.</th>
-                <th>Tanggal</th>
-                <th>{isSale ? "Pelanggan" : "Supplier"}</th>
-                <th>Jatuh tempo</th>
-                <th className="text-right">Total</th>
-                <th className="text-right">Sisa</th>
-                <th />
+                <th className="hidden md:table-cell">Tanggal</th>
+                <th className="hidden md:table-cell">{isSale ? "Pelanggan" : "Supplier"}</th>
+                <th className="hidden md:table-cell">Jatuh tempo</th>
+                <th className="hidden lg:table-cell text-right">Total</th>
+                <th className="hidden md:table-cell text-right">Sisa</th>
+                <th className="sticky right-0 bg-white text-right">
+                  <span className="md:hidden">Sisa</span>
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -142,17 +144,25 @@ export function Outstanding({ kind }: { kind: "sale" | "purchase" }) {
                       <Link href={isSale ? `/nota/${r.id}` : `/barang-masuk/${r.id}`} className="text-brand hover:underline font-mono text-[13px]">
                         {r.number}
                       </Link>
+                      <div className="md:hidden">
+                        <div>{r.party}</div>
+                        <div className="text-xs text-muted">
+                          {tglPendek(r.date)}
+                          {r.due_date && ` · tempo ${tglPendek(r.due_date)}`} {late > 0 && <Badge tone="bad">telat {late} hari</Badge>}
+                        </div>
+                      </div>
                     </td>
-                    <td>{tglPendek(r.date)}</td>
-                    <td>{r.party}</td>
-                    <td>
+                    <td className="hidden md:table-cell">{tglPendek(r.date)}</td>
+                    <td className="hidden md:table-cell">{r.party}</td>
+                    <td className="hidden md:table-cell">
                       {r.due_date ? tglPendek(r.due_date) : "-"} {late > 0 && <Badge tone="bad">telat {late} hari</Badge>}
                     </td>
-                    <td className="num">{num(r.total)}</td>
-                    <td className="num font-semibold">{num(balance(r))}</td>
-                    <td className="text-right">
+                    <td className="num hidden lg:table-cell">{num(r.total)}</td>
+                    <td className="num hidden md:table-cell font-semibold">{num(balance(r))}</td>
+                    <td className="sticky right-0 bg-white text-right">
+                      <div className="md:hidden mb-1 font-semibold tabular-nums">{num(balance(r))}</div>
                       <Button size="sm" onClick={() => setPay(r)}>
-                        Bayar
+                        {isSale ? "Tandai Lunas" : "Bayar"}
                       </Button>
                     </td>
                   </tr>
