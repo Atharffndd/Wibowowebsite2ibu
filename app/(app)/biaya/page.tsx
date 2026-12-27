@@ -5,6 +5,7 @@ import { sb, errMsg } from "@/lib/supabase";
 import { useAsync } from "@/lib/hooks";
 import { firstOfMonth, num, tglPendek, today } from "@/lib/format";
 import { Button, Card, Empty, ErrorBox, Field, Input, Loading, NumInput, PageHeader, Stat, Table } from "@/components/ui";
+import { LaporanTabs } from "@/components/LaporanTabs";
 
 type Exp = { id: string; date: string; category: string; amount: number; notes: string | null };
 const CATS = ["Operasional", "Gaji", "Transportasi / BBM", "Sewa", "Listrik & Air", "Kemasan", "Lainnya"];
@@ -45,6 +46,7 @@ export default function BiayaPage() {
 
   return (
     <>
+      <LaporanTabs />
       <PageHeader title="Biaya Operasional" subtitle="Catat pengeluaran (BBM, gaji, sewa, dll) agar laporan laba bersih akurat." />
       <div className="grid lg:grid-cols-[360px_1fr] gap-4 items-start">
         <Card title="Tambah biaya">

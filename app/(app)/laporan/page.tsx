@@ -9,6 +9,7 @@ import dynamic from "next/dynamic";
 // grafik (recharts) baru diunduh saat dibutuhkan, bukan saat halaman pertama dibuka
 const BarChartRp = dynamic(() => import("@/components/BarChartRp").then((m) => m.BarChartRp), { ssr: false, loading: () => <div style={{ height: 260 }} /> });
 import { Button, Card, Empty, ErrorBox, Field, Input, Loading, PageHeader, Select, Stat, Table, cx } from "@/components/ui";
+import { LaporanTabs } from "@/components/LaporanTabs";
 
 type Row = { key: string; label: string; qty: number | null; revenue: number; cogs: number; profit: number; invoices: number };
 
@@ -61,6 +62,7 @@ export default function LaporanPage() {
 
   return (
     <>
+      <LaporanTabs />
       <PageHeader
         title="Laporan Penjualan & Pendapatan"
         subtitle="Pendapatan dikelompokkan per periode, barang, kategori, pelanggan, atau gudang. Laba = penjualan − HPP (rata-rata tertimbang)."

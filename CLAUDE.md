@@ -20,11 +20,12 @@ Bahasa tampilan & komunikasi dengan pemilik: **Bahasa Indonesia**. Mata uang Rup
 - Surat Jalan dari nota atau **tanpa nota** (`delivery_note_items`, nomor `SJ/YYYY/MM/NNNN`, tidak mengurangi stok); kendaraan Mobil/Pick-up; B 2914 WFK / R 8287 AM / Z 9016 HB.
 - **Satu "Harga jual" per satuan** (opsi grosir/eceran dihapus; `price_retail` = `price_wholesale`).
 - **Nama barang baku** (26 Des 2026): Jenis + Merek + Varian + Ukuran, mis. "Susu Ultra Full Cream 125ml", "Ketumbar Bubuk Desaku 100gr". Satuan (dus/pcs/kg) TIDAK ditulis di nama; satu barang = satu nama, beda kemasan = satuan dengan isi (faktor). Satuan dasar = yang terkecil.
+- **Syarat nota baru** (27 Des 2026, pilihan pemilik; hanya dokumen yang dibuat sejak itu): (1) stok kurang = **peringatan merah, masih bisa disimpan**. Setelah stok fisik dihitung lengkap, pemilik setuju stok dikunci (seperti Tiga Putra, trigger `stock_nonnegative`); (2) pembayaran wajib: **Lunas** + metode, atau **Jatuh tempo** + tanggal + rencana metode (DP opsional). **Barang Masuk baru** wajib: supplier, tanggal, no. faktur (atau centang "Tanpa faktur"), harga beli > 0, pembayaran. Diperiksa di layar (`components/PaymentFields.tsx`) dan di database (`save_sale_ex`, `save_purchase_ex`). Penanda: kolom `payment_plan` (kosong = dokumen lama, tidak kena aturan).
 - **Ketik baru:** pelanggan/supplier/barang belum terdaftar boleh diketik langsung di Nota, Barang Masuk, Retur & Surat Jalan tanpa nota; tersimpan otomatis saat disimpan (`resolve_new`, `c_auto_stock = false` karena stok boleh minus).
 - Data awal: 605 barang & 89 pelanggan dari Excel pemilik; supplier masih kosong.
 
 ## Keputusan pemilik (jangan diubah tanpa diminta)
-- **Nota & Surat Jalan tetap bisa dibuat walaupun stok 0** — stok boleh minus (tanda kuning), dirapikan nanti lewat Barang Masuk / Stok awal / opname. Tidak ada trigger `stock_nonnegative` (beda dengan Tiga Putra).
+- **Sementara (sampai stok dihitung lengkap): Nota & Surat Jalan tetap bisa dibuat walaupun stok 0** — stok boleh minus (tanda merah), dirapikan nanti lewat Barang Masuk / Stok awal / opname. Tidak ada trigger `stock_nonnegative` (beda dengan Tiga Putra).
 - **Laba tetap ditulis kondisi riil**: nota yang dibuat saat HPP masih 0 otomatis memakai HPP begitu ada Barang Masuk (`recompute_avg_cost`, migrasi 0006).
 - **Tanpa login** (policy `open_all` untuk `anon`, `is_staff()` = true, Vercel SSO mati). Tidak ingin mengganti password apa pun.
 - Data tidak pernah dihapus: ubah/batal = `void` / `active=false` / `status='batal'`. Query item wajib `active = true`, mutasi wajib `void = false`.

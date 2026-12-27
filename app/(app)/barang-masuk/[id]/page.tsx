@@ -133,6 +133,7 @@ export default function PurchaseDetail() {
             <Row label="Dibayar" value={rp(p.paid_amount)} />
             <Row label="Sisa hutang" value={rp(Math.max(remaining, 0))} />
             {p.due_date && <Row label="Jatuh tempo" value={tanggal(p.due_date)} />}
+            {remaining > 0 && p.payment_plan && <Row label="Rencana bayar" value={p.payment_plan} />}
           </div>
           <PaymentList payments={payments} onDeleted={reload} />
         </Card>

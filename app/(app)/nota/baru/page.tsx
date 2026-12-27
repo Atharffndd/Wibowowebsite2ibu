@@ -8,6 +8,7 @@ import { addDays, num, rp, tglPendek, today } from "@/lib/format";
 import type { Customer, LineItem, Product, Sale, SaleItem } from "@/lib/types";
 import { useApp } from "@/components/AppContext";
 import { MobileSaveBar } from "@/components/MobileSaveBar";
+import { PaymentFields, newPay, payError, payPayload, type Pay } from "@/components/PaymentFields";
 import { NameCombo } from "@/components/NameCombo";
 import { ItemsEditor, addBack, itemsPayload, itemsSubtotal, newKey } from "@/components/ItemsEditor";
 import { Button, Card, ErrorBox, Field, Input, Loading, NumInput, PageHeader, Select, Textarea } from "@/components/ui";
@@ -45,8 +46,7 @@ function NotaForm() {
   const [shipping, setShipping] = useState(0);
   const [taxOn, setTaxOn] = useState(settings.tax_enabled);
   const [taxPercent, setTaxPercent] = useState(Number(settings.tax_percent) || 11);
-  const [paidNow, setPaidNow] = useState(0);
-  const [method, setMethod] = useState("transfer");
+  const [pay, setPay] = useState<Pay>(newPay);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -131,8 +131,12 @@ function NotaForm() {
     setCustomerName(name);
     setCustomerId(id ?? "");
     const c = id ? customers.find((x) => x.id === id) : undefined;
-    if (c && c.id !== customerId) setDueDate(c.term_days > 0 ? addDays(date, c.term_days) : "");
-    else if (!c && customerId) setDueDate(""); // ganti ke pelanggan baru: tempo pelanggan lama tidak ikut
+    const due = c && c.term_days > 0 ? addDays(date, c.term_days) : "";
+    if ((c && c.id !== customerId) || (!c && customerId)) {
+      // tempo pelanggan lama tidak ikut
+      setDueDate(due);
+      setPay((p) => ({ ...p, dueDate: due, mode: due ? "tempo" : p.mode }));
+    }
   }
 
   const priceFor = useCallback(
@@ -173,6 +177,8 @@ function NotaForm() {
     setError(null);
     if (!customerName.trim()) return setError("Isi nama pelanggan.");
     if (itemsPayload(items).length === 0) return setError("Tambahkan minimal 1 barang.");
+    const bayar = editId ? null : payError(pay, total, date);
+    if (bayar) return setError(bayar);
     setBusy(true);
     const { data, error } = await sb().rpc("save_sale_ex", {
       p: {
@@ -180,13 +186,11 @@ function NotaForm() {
         date,
         customer_id: customerId || null,
         customer_name: customerName.trim(),
-        due_date: dueDate || null,
         notes: notes || null,
         discount,
         shipping,
         tax_percent: taxOn ? taxPercent : 0,
-        paid_now: editId ? 0 : paidNow,
-        payment_method: method,
+        ...(editId ? { due_date: dueDate || null } : payPayload(pay, total)),
         items: itemsPayload(items),
       },
     });
@@ -260,30 +264,12 @@ function NotaForm() {
                 <span className="font-semibold">TOTAL</span>
                 <span className="text-xl font-bold tabular-nums">{rp(total)}</span>
               </div>
-              <Field label="Jatuh tempo (kosongkan jika tunai)">
-                <Input type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
-              </Field>
-              {!editId && (
-                <>
-                  <Field label="Dibayar sekarang (Rp)">
-                    <div className="flex gap-2">
-                      <NumInput value={paidNow} onChange={setPaidNow} />
-                      <Button type="button" variant="secondary" size="sm" onClick={() => setPaidNow(total)}>
-                        Lunas
-                      </Button>
-                    </div>
-                  </Field>
-                  {paidNow > 0 && (
-                    <Field label="Metode bayar">
-                      <Select value={method} onChange={(e) => setMethod(e.target.value)}>
-                        <option value="transfer">Transfer</option>
-                        <option value="tunai">Tunai</option>
-                        <option value="lainnya">Lainnya</option>
-                      </Select>
-                    </Field>
-                  )}
-                  <Row label="Sisa tagihan" value={rp(Math.max(total - paidNow, 0))} />
-                </>
+              {editId ? (
+                <Field label="Jatuh tempo (kosongkan jika lunas)">
+                  <Input type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
+                </Field>
+              ) : (
+                <PaymentFields value={pay} onChange={setPay} total={total} date={date} />
               )}
               <ErrorBox error={error} />
               <Button className="w-full" onClick={save} disabled={busy}>

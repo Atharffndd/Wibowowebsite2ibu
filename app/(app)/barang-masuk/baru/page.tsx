@@ -5,9 +5,10 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { sb, errMsg } from "@/lib/supabase";
 import { loadProducts, loadStockAll, loadSuppliers, type StockAll } from "@/lib/hooks";
 import { num, rp, today } from "@/lib/format";
-import type { LineItem, Product, Purchase, Supplier } from "@/lib/types";
+import { NO_REF, type LineItem, type Product, type Purchase, type Supplier } from "@/lib/types";
 import { useApp } from "@/components/AppContext";
 import { MobileSaveBar } from "@/components/MobileSaveBar";
+import { PaymentFields, newPay, payError, payPayload, type Pay } from "@/components/PaymentFields";
 import { NameCombo } from "@/components/NameCombo";
 import { ItemsEditor, addBack, itemsPayload, itemsSubtotal, newKey } from "@/components/ItemsEditor";
 import { Button, Card, ErrorBox, Field, Input, Loading, NumInput, PageHeader, Select, Textarea } from "@/components/ui";
@@ -40,8 +41,9 @@ function PurchaseForm() {
   const [items, setItems] = useState<LineItem[]>([]);
   const [discount, setDiscount] = useState(0);
   const [shipping, setShipping] = useState(0);
-  const [paidNow, setPaidNow] = useState(0);
-  const [method, setMethod] = useState("transfer");
+  const [pay, setPay] = useState<Pay>(newPay);
+  /** Barang Masuk lama (sebelum aturan wajib isi) boleh dikoreksi tanpa melengkapi semuanya */
+  const [strict, setStrict] = useState(!editId);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -65,6 +67,7 @@ function PurchaseForm() {
           setSupplierName(pu.supplier_name ?? "");
           setSupplierRef(pu.supplier_ref ?? "");
           setDueDate(pu.due_date ?? "");
+          setStrict(!!pu.payment_plan);
           setNotes(pu.notes ?? "");
           setDiscount(Number(pu.discount));
           setShipping(Number(pu.shipping));
@@ -101,6 +104,14 @@ function PurchaseForm() {
   async function save() {
     setError(null);
     if (itemsPayload(items).length === 0) return setError("Tambahkan minimal 1 barang.");
+    if (strict) {
+      if (!supplierName.trim()) return setError("Isi nama supplier.");
+      if (!supplierRef.trim()) return setError("Isi no. faktur, atau centang Tanpa faktur.");
+      const kosong = items.find((it) => it.qty > 0 && it.price <= 0);
+      if (kosong) return setError(`Isi harga beli ${kosong.name}.`);
+    }
+    const bayar = editId ? null : payError(pay, total, date);
+    if (bayar) return setError(bayar);
     setBusy(true);
     const { data, error } = await sb().rpc("save_purchase_ex", {
       p: {
@@ -108,13 +119,11 @@ function PurchaseForm() {
         date,
         supplier_id: supplierId || null,
         supplier_name: supplierName.trim() || null,
-        supplier_ref: supplierRef || null,
-        due_date: dueDate || null,
+        supplier_ref: supplierRef.trim() || null,
         notes: notes || null,
         discount,
         shipping,
-        paid_now: editId ? 0 : paidNow,
-        payment_method: method,
+        ...(editId ? { due_date: dueDate || null } : payPayload(pay, total)),
         items: itemsPayload(items),
       },
     });
@@ -150,9 +159,14 @@ function PurchaseForm() {
                   newLabel="Supplier baru"
                 />
               </Field>
-              <Field label="No. faktur / nota supplier">
-                <Input value={supplierRef} onChange={(e) => setSupplierRef(e.target.value)} />
-              </Field>
+              <div>
+                <Field label="No. faktur / nota supplier">
+                  <Input value={supplierRef} disabled={supplierRef === NO_REF} onChange={(e) => setSupplierRef(e.target.value)} className="disabled:bg-slate-50 disabled:text-muted" />
+                </Field>
+                <label className="mt-1.5 flex items-center gap-2 text-sm">
+                  <input type="checkbox" checked={supplierRef === NO_REF} onChange={(e) => setSupplierRef(e.target.checked ? NO_REF : "")} /> Tanpa faktur
+                </label>
+              </div>
               <Field label="Tanggal">
                 <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
               </Field>
@@ -197,29 +211,12 @@ function PurchaseForm() {
                 <span className="font-semibold">TOTAL</span>
                 <span className="text-xl font-bold tabular-nums">{rp(total)}</span>
               </div>
-              <Field label="Jatuh tempo (jika hutang)">
-                <Input type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
-              </Field>
-              {!editId && (
-                <>
-                  <Field label="Dibayar sekarang (Rp)">
-                    <div className="flex gap-2">
-                      <NumInput value={paidNow} onChange={setPaidNow} />
-                      <Button type="button" variant="secondary" size="sm" onClick={() => setPaidNow(total)}>
-                        Lunas
-                      </Button>
-                    </div>
-                  </Field>
-                  {paidNow > 0 && (
-                    <Field label="Metode bayar">
-                      <Select value={method} onChange={(e) => setMethod(e.target.value)}>
-                        <option value="transfer">Transfer</option>
-                        <option value="tunai">Tunai</option>
-                        <option value="lainnya">Lainnya</option>
-                      </Select>
-                    </Field>
-                  )}
-                </>
+              {editId ? (
+                <Field label="Jatuh tempo (jika hutang)">
+                  <Input type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
+                </Field>
+              ) : (
+                <PaymentFields value={pay} onChange={setPay} total={total} date={date} />
               )}
               <ErrorBox error={error} />
               <Button className="w-full" onClick={save} disabled={busy}>

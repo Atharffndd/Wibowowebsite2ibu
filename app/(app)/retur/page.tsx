@@ -273,7 +273,7 @@ function ReturnModal({ saleId, purchaseId, onClose, onSaved }: { saleId: string 
         <div className="flex justify-between items-center">
           <div className="text-sm">
             Nilai retur: <b>{rp(total)}</b>
-            {fromDoc && <span className="text-muted"> — akan mengurangi {kind === "sale" ? "piutang nota" : "hutang ke supplier"}</span>}
+            {fromDoc && <span className="text-muted"> — akan mengurangi {kind === "sale" ? "tagihan nota" : "hutang ke supplier"}</span>}
           </div>
           <div className="flex gap-2">
             <Button variant="secondary" onClick={onClose}>

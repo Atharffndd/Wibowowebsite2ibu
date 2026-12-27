@@ -67,7 +67,7 @@ export default function StokPage() {
   return (
     <>
       <PageHeader
-        title="Stok & Gudang"
+        title="Ketersediaan Stok"
         subtitle="Stok dihitung otomatis dari barang masuk, penjualan, retur, dan penyesuaian."
         actions={
           <>

@@ -49,7 +49,7 @@ export default function PelangganPage() {
                   { header: "Alamat", key: "address", width: 40 },
                   { header: "Tempo (hari)", key: "term_days" },
                   { header: "Total belanja", key: "omzet", numFmt: "#,##0" },
-                  { header: "Piutang", key: "piutang", numFmt: "#,##0" },
+                  { header: "Tagihan", key: "piutang", numFmt: "#,##0" },
                 ], rows.map((c) => ({ ...c, omzet: data?.stats[c.id]?.omzet ?? 0, piutang: data?.stats[c.id]?.piutang ?? 0 })))
               }
             >
@@ -81,7 +81,7 @@ export default function PelangganPage() {
                 <th>Telepon</th>
                 <th className="text-right">Jml nota</th>
                 <th className="text-right">Total belanja</th>
-                <th className="text-right">Piutang</th>
+                <th className="text-right">Tagihan</th>
                 <th />
               </tr>
             </thead>

@@ -6,33 +6,37 @@ import { useEffect, useState, type ReactNode } from "react";
 import { AppProvider } from "./AppContext";
 import { cx } from "./ui";
 
-const NAV: { group: string; items: { href: string; label: string; icon: string }[] }[] = [
+const NAV: { group: string; items: { href: string; label: string; icon: string; also?: string }[] }[] = [
   { group: "", items: [{ href: "/", label: "Dashboard", icon: "▦" }] },
   {
-    group: "Transaksi",
+    group: "Nota",
     items: [
       { href: "/nota", label: "Nota Penjualan", icon: "🧾" },
       { href: "/surat-jalan", label: "Surat Jalan", icon: "🚛" },
+    ],
+  },
+  {
+    group: "Gudang",
+    items: [
+      { href: "/stok", label: "Ketersediaan Stok", icon: "🏬" },
       { href: "/barang-masuk", label: "Barang Masuk", icon: "📥" },
       { href: "/retur", label: "Retur", icon: "↩" },
-      { href: "/biaya", label: "Biaya Operasional", icon: "💸" },
     ],
   },
   {
     group: "Keuangan",
     items: [
-      { href: "/piutang", label: "Piutang Pelanggan", icon: "📒" },
-      { href: "/hutang", label: "Hutang Supplier", icon: "📕" },
-      { href: "/laporan", label: "Laporan", icon: "📊" },
+      { href: "/piutang", label: "Tagihan Pelanggan", icon: "📒" },
+      { href: "/hutang", label: "Hutang ke Supplier", icon: "📕" },
+      { href: "/laporan", label: "Laporan & Biaya", icon: "📊", also: "/biaya" },
     ],
   },
   {
     group: "Data",
     items: [
-      { href: "/barang", label: "Barang & Harga", icon: "📦" },
-      { href: "/stok", label: "Stok & Gudang", icon: "🏬" },
       { href: "/pelanggan", label: "Pelanggan", icon: "👥" },
       { href: "/supplier", label: "Supplier", icon: "🚚" },
+      { href: "/barang", label: "Barang & Harga", icon: "📦" },
       { href: "/pengaturan", label: "Pengaturan", icon: "⚙" },
     ],
   },
@@ -44,7 +48,7 @@ export function Shell({ children }: { children: ReactNode }) {
 
   useEffect(() => setOpen(false), [path]);
 
-  const isActive = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
+  const isActive = (href?: string) => !!href && (path === href || path.startsWith(href + "/"));
 
   return (
     <AppProvider>
@@ -76,7 +80,7 @@ export function Shell({ children }: { children: ReactNode }) {
                     href={it.href}
                     className={cx(
                       "flex items-center gap-2.5 rounded-lg px-2.5 py-2.5 lg:py-2 text-sm",
-                      isActive(it.href) ? "bg-brand-soft text-brand-dark font-semibold" : "text-ink hover:bg-slate-50",
+                      isActive(it.href) || isActive(it.also) ? "bg-brand-soft text-brand-dark font-semibold" : "text-ink hover:bg-slate-50",
                     )}
                   >
                     <span className="w-5 text-center">{it.icon}</span>

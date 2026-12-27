@@ -156,7 +156,7 @@ export function ItemsEditor({
   warehouses: Warehouse[];
   /** stockAll[productId][warehouseId] dalam satuan dasar */
   stockAll?: StockAll;
-  /** true = barang keluar (nota, retur pembelian): tandai kuning jika stok gudang kurang (Wibowo: tetap boleh disimpan, stok jadi minus) */
+  /** true = barang keluar (nota, retur pembelian): tandai merah jika stok gudang kurang (Wibowo: sementara masih boleh disimpan sampai stok dihitung lengkap) */
   checkStock?: boolean;
   priceLabel?: string;
   hint?: (it: LineItem) => React.ReactNode;
@@ -275,7 +275,7 @@ export function ItemsEditor({
             const isNew = !it.product_id;
             const short = !isNew && checkStock && stockAll !== undefined && need > avail;
             return (
-              <div key={it.key} data-row className={cx("rounded-lg border bg-white p-3", short ? "border-amber-300" : isNew ? "border-brand/40" : "border-line")}>
+              <div key={it.key} data-row className={cx("rounded-lg border bg-white p-3", short ? "border-red-300" : isNew ? "border-brand/40" : "border-line")}>
                 {/* Baris 1: nomor, nama barang, info stok, hapus */}
                 <div className="flex items-start gap-2">
                   <span className="mt-1 w-6 shrink-0 text-sm text-muted tabular-nums">{i + 1}.</span>
@@ -292,7 +292,7 @@ export function ItemsEditor({
                         <span>
                           stok:{" "}
                           {warehouses.map((w, j) => (
-                            <span key={w.id} className={cx(w.id === it.warehouse_id && "font-semibold text-ink", w.id === it.warehouse_id && short && "text-amber-600")}>
+                            <span key={w.id} className={cx(w.id === it.warehouse_id && "font-semibold text-ink", w.id === it.warehouse_id && short && "text-red-600")}>
                               {j > 0 && " · "}
                               {w.code} {fq(st[w.id] ?? 0)}
                             </span>
@@ -300,7 +300,7 @@ export function ItemsEditor({
                           {p?.base_unit}
                         </span>
                       )}
-                      {short && <span className="text-amber-600 font-medium">stok {whCode(it.warehouse_id)} kurang {fq(need - avail)} — tetap bisa disimpan (stok jadi minus)</span>}
+                      {short && <span className="text-red-600 font-medium">stok {whCode(it.warehouse_id)} kurang {fq(need - avail)}. Catat Barang Masuk dulu (sementara masih bisa disimpan)</span>}
                       {it.factor !== 1 && (
                         <span>
                           = {fq(it.qty * it.factor)} {p?.base_unit}
@@ -325,7 +325,7 @@ export function ItemsEditor({
                   {showWarehouse && (
                   <label className="block">
                     <span className="block text-[11px] font-medium text-muted mb-0.5">Gudang</span>
-                    <Select value={it.warehouse_id} onChange={(e) => update(it.key, { warehouse_id: e.target.value })} className={cx("py-1.5", short && "border-amber-400")}>
+                    <Select value={it.warehouse_id} onChange={(e) => update(it.key, { warehouse_id: e.target.value })} className={cx("py-1.5", short && "border-red-400")}>
                       {warehouses.map((w) => (
                         <option key={w.id} value={w.id}>
                           {w.code}

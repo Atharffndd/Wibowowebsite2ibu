@@ -208,7 +208,7 @@ export default function Dashboard() {
         <>
           <h2 className="text-sm font-semibold text-muted mb-2 mt-6">Ringkasan operasional (saat ini)</h2>
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
-            <Stat label="Piutang pelanggan" value={`Rp ${num(ops.stats.receivable)}`} sub={ops.stats.overdue_count ? `${ops.stats.overdue_count} nota lewat tempo` : "Tidak ada yang lewat tempo"} tone={ops.stats.overdue_count ? "bad" : undefined} />
+            <Stat label="Tagihan pelanggan" value={`Rp ${num(ops.stats.receivable)}`} sub={ops.stats.overdue_count ? `${ops.stats.overdue_count} nota lewat tempo` : "Tidak ada yang lewat tempo"} tone={ops.stats.overdue_count ? "bad" : undefined} />
             <Stat label="Hutang ke supplier" value={`Rp ${num(ops.stats.payable)}`} />
             <Stat label="Biaya operasional bulan ini" value={`Rp ${num(ops.stats.month_expenses)}`} />
             <Stat label="Barang stok menipis" value={num(ops.stats.low_stock)} tone={ops.stats.low_stock ? "warn" : undefined} />

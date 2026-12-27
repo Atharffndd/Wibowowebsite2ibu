@@ -91,6 +91,8 @@ export type Sale = {
   paid_amount: number;
   return_amount: number;
   due_date: string | null;
+  /** metode / rencana bayar; kosong = dokumen lama sebelum aturan pembayaran wajib */
+  payment_plan: string | null;
   status: "aktif" | "batal";
   notes: string | null;
 };
@@ -122,9 +124,14 @@ export type Purchase = {
   paid_amount: number;
   return_amount: number;
   due_date: string | null;
+  /** metode / rencana bayar; kosong = dokumen lama sebelum aturan pembayaran wajib */
+  payment_plan: string | null;
   status: "aktif" | "batal";
   notes: string | null;
 };
+
+/** Isi no. faktur bila supplier tidak memberi faktur */
+export const NO_REF = "Tanpa faktur";
 
 export const balance = (d: { total: number; paid_amount: number; return_amount: number }) =>
   Number(d.total) - Number(d.paid_amount) - Number(d.return_amount);

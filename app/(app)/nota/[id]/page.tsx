@@ -192,6 +192,7 @@ export default function NotaDetail() {
               <Line label="Dibayar" value={rp(sale.paid_amount)} />
               <Line label="Sisa" value={rp(Math.max(remaining, 0))} bold />
               {sale.due_date && <Line label="Jatuh tempo" value={tanggal(sale.due_date)} />}
+              {remaining > 0 && sale.payment_plan && <Line label="Rencana bayar" value={sale.payment_plan} />}
             </div>
             <PaymentList payments={payments} onDeleted={reload} />
           </Card>

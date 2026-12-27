@@ -89,7 +89,7 @@ export default function CustomerDetail() {
       />
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
         <Stat label="Total belanja" value={`Rp ${num(stats.omzet)}`} />
-        <Stat label="Piutang" value={`Rp ${num(stats.piutang)}`} tone={stats.piutang > 0 ? "warn" : undefined} />
+        <Stat label="Tagihan" value={`Rp ${num(stats.piutang)}`} tone={stats.piutang > 0 ? "warn" : undefined} />
         <Stat label="Jumlah nota" value={num(stats.count)} />
         <Stat label="Transaksi terakhir" value={stats.last ? tglPendek(stats.last) : "-"} />
       </div>

@@ -57,13 +57,13 @@ export function Outstanding({ kind }: { kind: "sale" | "purchase" }) {
   return (
     <>
       <PageHeader
-        title={isSale ? "Piutang Pelanggan" : "Hutang ke Supplier"}
+        title={isSale ? "Tagihan Pelanggan" : "Hutang ke Supplier"}
         subtitle={isSale ? "Nota yang belum lunas. Catat pembayaran cicilan / pelunasan di sini." : "Barang masuk yang belum dibayar lunas ke supplier."}
         actions={
           <Button
             variant="secondary"
             onClick={() =>
-              exportXlsx(isSale ? "piutang" : "hutang", isSale ? "Piutang" : "Hutang", [
+              exportXlsx(isSale ? "tagihan" : "hutang", isSale ? "Tagihan" : "Hutang", [
                 { header: "No.", key: "number", width: 20 },
                 { header: "Tanggal", key: "date", width: 12 },
                 { header: isSale ? "Pelanggan" : "Supplier", key: "party", width: 30 },
@@ -79,7 +79,7 @@ export function Outstanding({ kind }: { kind: "sale" | "purchase" }) {
         }
       />
       <div className="grid grid-cols-2 md:grid-cols-3 gap-3 mb-4">
-        <Stat label={isSale ? "Total piutang" : "Total hutang"} value={`Rp ${num(total)}`} tone="warn" />
+        <Stat label={isSale ? "Total tagihan" : "Total hutang"} value={`Rp ${num(total)}`} tone="warn" />
         <Stat label="Lewat jatuh tempo" value={`Rp ${num(overdueTotal)}`} sub={`${overdue.length} dokumen`} tone={overdue.length ? "bad" : undefined} />
         <Stat label="Jumlah dokumen" value={num(rows.length)} />
       </div>
@@ -94,7 +94,7 @@ export function Outstanding({ kind }: { kind: "sale" | "purchase" }) {
         {loading && !data ? (
           <Loading />
         ) : rows.length === 0 ? (
-          <Empty>Tidak ada {isSale ? "piutang" : "hutang"}. 🎉</Empty>
+          <Empty>Tidak ada {isSale ? "tagihan" : "hutang"}. 🎉</Empty>
         ) : groupBy ? (
           <Table>
             <thead>
