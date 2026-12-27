@@ -7,6 +7,7 @@ import { sb } from "@/lib/supabase";
 import { loadCustomers, useAsync } from "@/lib/hooks";
 import { addDays, firstOfMonth, num, qty as fq, tglPendek, today } from "@/lib/format";
 import type { Sale } from "@/lib/types";
+import { stokText } from "@/lib/units";
 import dynamic from "next/dynamic";
 // grafik (recharts) baru diunduh saat dibutuhkan, bukan saat halaman pertama dibuka
 const BarChartRp = dynamic(() => import("@/components/BarChartRp").then((m) => m.BarChartRp), { ssr: false, loading: () => <div style={{ height: 260 }} /> });
@@ -46,9 +47,9 @@ export default function Dashboard() {
     const [st, recent, low] = await Promise.all([
       sb().rpc("dashboard_stats"),
       sb().from("sales").select("*").order("created_at", { ascending: false }).limit(8),
-      sb().from("v_products").select("id, name, base_unit, stock_total, min_stock").eq("active", true).gt("min_stock", 0).order("stock_total").limit(50),
+      sb().from("v_products").select("id, name, base_unit, stock_total, min_stock, product_units(unit, factor)").eq("active", true).gt("min_stock", 0).order("stock_total").limit(50),
     ]);
-    const lowRows = ((low.data ?? []) as { id: string; name: string; base_unit: string; stock_total: number; min_stock: number }[]).filter((p) => Number(p.stock_total) <= Number(p.min_stock)).slice(0, 8);
+    const lowRows = ((low.data ?? []) as { id: string; name: string; base_unit: string; stock_total: number; min_stock: number; product_units: { unit: string; factor: number }[] }[]).filter((p) => Number(p.stock_total) <= Number(p.min_stock)).slice(0, 8);
     return { stats: (st.data ?? {}) as Stats, recent: (recent.data as Sale[]) ?? [], low: lowRows };
   }, []);
 
@@ -253,8 +254,8 @@ export default function Dashboard() {
                         <td>
                           <Link href={`/barang/${p.id}`} className="text-brand hover:underline">{p.name}</Link>
                         </td>
-                        <td className="num text-amber-700 font-medium">{num(p.stock_total)} {p.base_unit}</td>
-                        <td className="num">{num(p.min_stock)}</td>
+                        <td className="num text-amber-700 font-medium">{stokText(p.stock_total, p)}</td>
+                        <td className="num">{stokText(p.min_stock, p)}</td>
                       </tr>
                     ))}
                   </tbody>

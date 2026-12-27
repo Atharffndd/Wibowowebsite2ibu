@@ -1,6 +1,6 @@
 "use client";
 
-import { normalizeUnit } from "@/lib/units";
+import { dusOf, normalizeUnit, stokText } from "@/lib/units";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import type { LineItem, Product, Warehouse } from "@/lib/types";
@@ -110,7 +110,7 @@ export function ProductSearch({
                 {p.name} {p.sku && <span className="text-muted text-xs">· {p.sku}</span>}
               </span>
               <span className="text-xs text-muted whitespace-nowrap">
-                stok {fq(p.stock_total)} {p.base_unit}
+                stok {stokText(p.stock_total, p)}
               </span>
             </button>
           ))}
@@ -144,6 +144,7 @@ export function ItemsEditor({
   checkStock = false,
   priceLabel = "Harga",
   hint,
+  priceRef,
   allowNew = false,
   showPrice = true,
   showWarehouse = true,
@@ -160,6 +161,8 @@ export function ItemsEditor({
   checkStock?: boolean;
   priceLabel?: string;
   hint?: (it: LineItem) => React.ReactNode;
+  /** keterangan kecil di bawah kolom harga (mis. HPP) */
+  priceRef?: (it: LineItem) => React.ReactNode;
   /** true = barang yang belum ada di daftar bisa diketik (tersimpan otomatis saat dokumen disimpan) */
   allowNew?: boolean;
   /** false = tanpa harga & subtotal (Surat Jalan) */
@@ -224,8 +227,8 @@ export function ItemsEditor({
   };
 
   async function add(p: Product) {
-    const unit = p.base_unit;
-    const u = p.product_units?.find((x) => x.unit === unit);
+    const u = dusOf(p); // barang yang punya dus: langsung dus, pcs tinggal dipilih
+    const unit = u?.unit ?? p.base_unit;
     const price = showPrice ? await priceFor(p, unit) : 0;
     const key = newKey();
     setItems((its) => [...its, { key, product_id: p.id, name: p.name, unit, factor: Number(u?.factor ?? 1), qty: 1, price, warehouse_id: defaultWh }]);
@@ -294,13 +297,12 @@ export function ItemsEditor({
                           {warehouses.map((w, j) => (
                             <span key={w.id} className={cx(w.id === it.warehouse_id && "font-semibold text-ink", w.id === it.warehouse_id && short && "text-red-600")}>
                               {j > 0 && " · "}
-                              {w.code} {fq(st[w.id] ?? 0)}
+                              {w.code} {p ? stokText(st[w.id], p) : fq(st[w.id] ?? 0)}
                             </span>
-                          ))}{" "}
-                          {p?.base_unit}
+                          ))}
                         </span>
                       )}
-                      {short && <span className="text-red-600 font-medium">stok {whCode(it.warehouse_id)} kurang {fq(need - avail)}</span>}
+                      {short && <span className="text-red-600 font-medium">stok {whCode(it.warehouse_id)} kurang {p ? stokText(need - avail, p) : fq(need - avail)}</span>}
                       {it.factor !== 1 && (
                         <span>
                           = {fq(it.qty * it.factor)} {p?.base_unit}
@@ -367,6 +369,7 @@ export function ItemsEditor({
                       <label className="block">
                         <span className="block text-[11px] font-medium text-muted mb-0.5">{priceLabel}</span>
                         <NumInput value={it.price} onChange={(n) => update(it.key, { price: n })} className="py-1.5" data-price={it.key} enterKeyHint="done" onKeyDown={onEnter("price", it)} />
+                        {priceRef && <span className="block text-right text-[11px] text-muted mt-0.5">{priceRef(it)}</span>}
                       </label>
                       <div className="col-span-2 sm:col-span-1 flex sm:block items-center justify-between rounded-lg bg-slate-50 px-3 py-1.5 sm:bg-transparent sm:p-0">
                         <span className="block text-[11px] font-medium text-muted sm:mb-0.5">Subtotal</span>

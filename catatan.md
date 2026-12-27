@@ -218,3 +218,10 @@ Ambil definisi terbaru: `select pg_get_functiondef('public.save_sale(jsonb)'::re
 - **Satuan standar**: bentuk standar = huruf kecil tanpa spasi; ejaan umum digabung lewat tabel `unit_alias` (ball→bal, botol/btol→btl, btir/btit→butir, jrigen/jligen→jirigen, ikat→iket, lmbr→lembar, rcg→renceng, L→liter, boks→box). Fungsi `norm_unit()` + pemicu `norm_unit_trg` di semua tabel bersatuan (jalan saat insert / saat kolom satuan diubah); di layar, `lib/units.ts` memperbaiki satuan begitu kolomnya ditinggalkan. Migrasi `0008` (fungsi, pemicu) dan `0008b` (perapian data lama, sekali jalan; cadangan nilai asli di schema `bak_units`).
 - Tiga Putra: satuan kembar `Dus`/`KG` sudah diselesaikan (26 Des 2026).
 - Wibowo: data nota dari situs lama (notawibowo) sudah dipindah (700 nota, 6 Agu–3 Nov 2026), stok mulai nol, semua nota tercatat lunas. Laba Wibowo belum bermakna sampai harga beli diisi lewat Barang Masuk.
+
+## Pembaruan 27 Des 2026: aturan dus & pcs, HPP di nota (pilihan pemilik)
+- **Satu barang = satu stok dalam satuan dasar (pcs).** Dus hanya kelipatan (isi). Tampilan stok dipecah lewat `stokText` di `lib/units.ts`: "99 dus + 25 pcs". Stok opname, stok awal, dan transfer diisi dus + pcs (`QtyDus` di halaman Stok). Export Excel tetap angka satuan dasar.
+- **Satuan awal** saat memilih barang (`ItemsEditor`): barang yang punya dus langsung **dus**; pcs tinggal dipilih. Sak/bal/krat tidak ikut, tetap satuan dasar.
+- **HPP** tampil di bawah kolom Harga jual di form nota, mengikuti satuan (`avg_cost` x isi). Hanya patokan di layar, tidak tercetak.
+- **Harga pcs seharusnya lebih mahal** dari harga dus dibagi isi: peringatan (`peringatanEceran`) di Barang & Harga; tidak menolak simpan dan tidak mengubah harga.
+- 56 barang punya dua satuan dengan isi sama (mis. box = pcs); 41 barang hanya punya dus. Daftar isian sudah diberikan ke pemilik, menunggu angka isi. HPP & stok barang itu belum bisa dipercaya untuk satuan besarnya.

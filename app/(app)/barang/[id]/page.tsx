@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import { sb } from "@/lib/supabase";
 import { useAsync } from "@/lib/hooks";
 import { MOVEMENT_LABEL, num, qty, tglPendek } from "@/lib/format";
+import { dusOf, stokText } from "@/lib/units";
 import type { Product } from "@/lib/types";
 import { useApp } from "@/components/AppContext";
 import { Card, ErrorBox, Loading, PageHeader, Stat, Table } from "@/components/ui";
@@ -48,9 +49,9 @@ export default function ProductDetail() {
       </Link>
       <PageHeader title={p.name} subtitle={[p.sku, p.category_name, `satuan dasar: ${p.base_unit}`].filter(Boolean).join(" · ")} />
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
-        <Stat label="Stok total" value={`${qty(p.stock_total)} ${p.base_unit}`} tone={Number(p.min_stock) > 0 && Number(p.stock_total) <= Number(p.min_stock) ? "warn" : undefined} />
+        <Stat label="Stok total" value={stokText(p.stock_total, p)} sub={dusOf(p) && Number(p.stock_total) !== 0 && `= ${qty(p.stock_total)} ${p.base_unit}`} tone={Number(p.min_stock) > 0 && Number(p.stock_total) <= Number(p.min_stock) ? "warn" : undefined} />
         {stock.map((s) => (
-          <Stat key={s.warehouse_id} label={whName(s.warehouse_id)} value={`${qty(s.qty)} ${p.base_unit}`} />
+          <Stat key={s.warehouse_id} label={whName(s.warehouse_id)} value={stokText(s.qty, p)} />
         ))}
         <Stat label={`HPP rata-rata / ${p.base_unit}`} value={`Rp ${num(p.avg_cost)}`} sub={`Nilai stok: Rp ${num(Number(p.avg_cost) * Number(p.stock_total))}`} />
       </div>
@@ -87,8 +88,8 @@ export default function ProductDetail() {
                       {m.notes && <div className="text-xs text-muted">{m.notes}</div>}
                     </td>
                     <td>{whName(m.warehouse_id)}</td>
-                    <td className="num text-emerald-700">{q > 0 ? qty(q) : ""}</td>
-                    <td className="num text-red-700">{q < 0 ? qty(-q) : ""}</td>
+                    <td className="num text-emerald-700">{q > 0 ? stokText(q, p) : ""}</td>
+                    <td className="num text-red-700">{q < 0 ? stokText(-q, p) : ""}</td>
                     <td className="num">{price != null ? num(price) : "-"}</td>
                   </tr>
                 );

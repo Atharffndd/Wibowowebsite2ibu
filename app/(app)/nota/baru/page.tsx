@@ -174,6 +174,12 @@ function NotaForm() {
     [lastPrices, specialPrices],
   );
 
+  /** HPP (harga beli rata-rata) per satuan yang dipilih, sebagai patokan harga jual */
+  const priceRef = (it: LineItem) => {
+    const hpp = Number(products.find((p) => p.id === it.product_id)?.avg_cost ?? 0) * it.factor;
+    return hpp > 0 ? `HPP ${num(hpp)} / ${it.unit}` : "HPP belum ada";
+  };
+
   async function save() {
     setError(null);
     if (!customerName.trim()) return setError("Isi nama pelanggan.");
@@ -227,7 +233,7 @@ function NotaForm() {
             </div>
           </Card>
           <Card title="Barang">
-            <ItemsEditor items={items} setItems={setItems} products={products} priceFor={priceFor} warehouses={warehouses} stockAll={stockAll} checkStock priceLabel="Harga jual" hint={hint} />
+            <ItemsEditor items={items} setItems={setItems} products={products} priceFor={priceFor} warehouses={warehouses} stockAll={stockAll} checkStock priceLabel="Harga jual" hint={hint} priceRef={priceRef} />
             <p className="text-xs text-muted mt-3">
               Harga otomatis: {customer ? "harga khusus pelanggan → " : ""}harga jual barang. Harga tetap bisa diubah manual per nota. Barang belum ada di daftar? Catat dulu di Barang Masuk.
             </p>

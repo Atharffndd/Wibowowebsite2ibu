@@ -1,7 +1,7 @@
 "use client";
 
 import { SearchSelect } from "@/components/SearchSelect";
-import { normalizeUnit } from "@/lib/units";
+import { normalizeUnit, peringatanEceran, stokText } from "@/lib/units";
 import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
 import { sb, fetchAll, errMsg } from "@/lib/supabase";
@@ -215,10 +215,15 @@ export default function BarangPage() {
                             </span>
                           </div>
                         ))}
+                      {peringatanEceran(p.product_units ?? []).map((t) => (
+                        <div key={t} className="text-xs text-amber-700">
+                          {t}
+                        </div>
+                      ))}
                     </td>
                     <td className="num">{num(p.avg_cost)}</td>
                     <td className="num">
-                      {qty(p.stock_total)} {p.base_unit} {low && <Badge tone="warn">menipis</Badge>}
+                      {stokText(p.stock_total, p)} {low && <Badge tone="warn">menipis</Badge>}
                     </td>
                     <td className="text-right">
                       <Button size="sm" variant="ghost" onClick={() => setEdit(p)}>
@@ -386,6 +391,11 @@ function ProductModal({ product, cats, onClose, onSaved }: { product: Product | 
               </tbody>
             </table>
           </div>
+          {peringatanEceran(units).map((t) => (
+            <p key={t} className="mt-2 text-sm text-amber-700">
+              {t}. Harga satuan kecil sebaiknya sedikit lebih mahal.
+            </p>
+          ))}
           <Button variant="ghost" size="sm" className="mt-2" onClick={() => setUnits((us) => [...us, { unit: "", factor: 1, price_retail: 0, price_wholesale: 0 }])}>
             + Tambah satuan (mis. dus isi 24)
           </Button>

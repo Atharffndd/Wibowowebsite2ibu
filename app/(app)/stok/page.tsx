@@ -7,6 +7,7 @@ import { loadProducts, useAsync } from "@/lib/hooks";
 import { exportXlsx } from "@/lib/excel";
 import { MOVEMENT_LABEL, addDays, num, qty, tglPendek, today } from "@/lib/format";
 import type { Product } from "@/lib/types";
+import { dusOf, pecahDus, stokText } from "@/lib/units";
 import { useApp } from "@/components/AppContext";
 import { ProductSearch } from "@/components/ItemsEditor";
 import { Badge, Button, Card, Empty, DecInput, ErrorBox, Field, Input, Loading, Modal, NumInput, PageHeader, Select, Stat, Table, cx } from "@/components/ui";
@@ -134,18 +135,18 @@ export default function StokPage() {
                         <Link href={`/barang/${p.id}`} className="text-brand hover:underline">
                           {p.name}
                         </Link>{" "}
-                        {low && <Badge tone="warn">min {qty(p.min_stock)}</Badge>}
+                        {low && <Badge tone="warn">min {stokText(p.min_stock, p)}</Badge>}
                       </td>
                       {warehouses.map((w) => {
                         const v = data?.map[p.id]?.[w.id] ?? 0;
                         return (
                           <td key={w.id} className={cx("num", v < 0 && "text-amber-600 font-medium")}>
-                            {qty(v)} <span className="text-xs text-muted">{p.base_unit}</span>
+                            {stokText(v, p)}
                           </td>
                         );
                       })}
                       <td className="num font-semibold">
-                        {qty(p.stock_total)} <span className="text-xs text-muted font-normal">{p.base_unit}</span>
+                        {stokText(p.stock_total, p)}
                       </td>
                       <td className="num">{num(Number(p.stock_total) * Number(p.avg_cost))}</td>
                     </tr>
@@ -243,7 +244,7 @@ function Movements({ products }: { products: Product[] }) {
           <tbody>
             {data.map((m) => {
               const q = Number(m.qty_base);
-              const unit = m.products?.base_unit ?? byId[m.product_id]?.base_unit;
+              const p = byId[m.product_id] ?? { base_unit: m.products?.base_unit ?? "" };
               const price = m.unit_price ?? m.unit_cost;
               return (
                 <tr key={m.id}>
@@ -254,8 +255,8 @@ function Movements({ products }: { products: Product[] }) {
                     {m.notes && <div className="text-xs text-muted">{m.notes}</div>}
                   </td>
                   <td>{warehouses.find((w) => w.id === m.warehouse_id)?.name}</td>
-                  <td className="num text-emerald-700">{q > 0 ? `${qty(q)} ${unit}` : ""}</td>
-                  <td className="num text-red-700">{q < 0 ? `${qty(-q)} ${unit}` : ""}</td>
+                  <td className="num text-emerald-700">{q > 0 ? stokText(q, p) : ""}</td>
+                  <td className="num text-red-700">{q < 0 ? stokText(-q, p) : ""}</td>
                   <td className="num">{price != null ? num(price) : "-"}</td>
                 </tr>
               );
@@ -264,6 +265,28 @@ function Movements({ products }: { products: Product[] }) {
         </Table>
       )}
     </Card>
+  );
+}
+
+/** Isian jumlah dalam satuan dasar. Barang yang punya dus: dua kotak (dus dan sisa pcs). */
+function QtyDus({ p, value, onChange }: { p?: Product; value: number | undefined; onChange: (n: number | undefined) => void }) {
+  const isi = Number(dusOf(p)?.factor ?? 0);
+  const [v, setV] = useState<{ dus?: number; sisa?: number }>(() => (isi && value ? pecahDus(value, isi) : {}));
+  if (!isi) return <DecInput value={value} onChange={onChange} className="py-1" />;
+  const set = (patch: typeof v) => {
+    const n = { ...v, ...patch };
+    setV(n);
+    onChange(n.dus === undefined && n.sisa === undefined ? undefined : (n.dus ?? 0) * isi + (n.sisa ?? 0));
+  };
+  return (
+    <div className="space-y-1">
+      {([["dus", "dus"], ["sisa", p!.base_unit]] as const).map(([k, label]) => (
+        <label key={k} className="flex items-center gap-1.5 text-xs text-muted">
+          <DecInput value={v[k]} onChange={(n) => set({ [k]: n })} className="py-1 min-w-16" />
+          <span className="w-8 shrink-0">{label}</span>
+        </label>
+      ))}
+    </div>
   );
 }
 
@@ -358,7 +381,7 @@ function AdjustModal({ mode, products, stockMap, onClose, onSaved }: { mode: Mod
                 <thead>
                   <tr>
                     <th>Barang</th>
-                    <th className="text-right">Stok sistem</th>
+                    <th className="text-right hidden sm:table-cell">Stok sistem</th>
                     <th className="text-right w-36">Stok fisik</th>
                     <th className="text-right">Selisih</th>
                   </tr>
@@ -370,14 +393,17 @@ function AdjustModal({ mode, products, stockMap, onClose, onSaved }: { mode: Mod
                     const diff = c === undefined ? 0 : c - sys;
                     return (
                       <tr key={p.id}>
-                        <td>{p.name}</td>
-                        <td className="num">
-                          {qty(sys)} {p.base_unit}
+                        <td>
+                          {p.name}
+                          <div className="text-xs text-muted sm:hidden">sistem: {stokText(sys, p)}</div>
+                        </td>
+                        <td className="num hidden sm:table-cell">
+                          {stokText(sys, p)}
                         </td>
                         <td>
-                          <DecInput value={c} onChange={(n) => setCounted((m) => ({ ...m, [p.id]: n }))} className="py-1" />
+                          <QtyDus p={p} value={c} onChange={(n) => setCounted((m) => ({ ...m, [p.id]: n }))} />
                         </td>
-                        <td className={cx("num", diff > 0 && "text-emerald-700", diff < 0 && "text-red-700")}>{c === undefined ? "" : (diff > 0 ? "+" : "") + qty(diff)}</td>
+                        <td className={cx("num", diff > 0 && "text-emerald-700", diff < 0 && "text-red-700")}>{c === undefined ? "" : (diff > 0 ? "+" : "") + stokText(diff, p)}</td>
                       </tr>
                     );
                   })}
@@ -394,24 +420,28 @@ function AdjustModal({ mode, products, stockMap, onClose, onSaved }: { mode: Mod
                   <tr>
                     <th>Barang</th>
                     {mode === "transfer" && <th className="text-right">Stok asal</th>}
-                    <th className="text-right w-36">Jumlah (sat. dasar)</th>
+                    <th className="text-right w-36">Jumlah</th>
                     {mode === "opening" && <th className="text-right w-40">Harga beli / sat.</th>}
                     <th />
                   </tr>
                 </thead>
                 <tbody>
-                  {rows.map((r, i) => (
+                  {rows.map((r, i) => {
+                    const p = products.find((x) => x.id === r.product_id);
+                    const isi = Number(dusOf(p)?.factor ?? 0);
+                    return (
                     <tr key={r.product_id}>
                       <td>
                         {r.name} <span className="text-xs text-muted">({r.unit})</span>
                       </td>
-                      {mode === "transfer" && <td className="num">{qty(stockMap[r.product_id]?.[wh] ?? 0)}</td>}
+                      {mode === "transfer" && <td className="num">{p && stokText(stockMap[r.product_id]?.[wh], p)}</td>}
                       <td>
-                        <NumInput value={r.qty} onChange={(n) => setRows((rs) => rs.map((x, j) => (j === i ? { ...x, qty: n } : x)))} className="py-1" />
+                        <QtyDus p={p} value={r.qty || undefined} onChange={(n) => setRows((rs) => rs.map((x, j) => (j === i ? { ...x, qty: n ?? 0 } : x)))} />
                       </td>
                       {mode === "opening" && (
                         <td>
                           <NumInput value={r.unit_cost} onChange={(n) => setRows((rs) => rs.map((x, j) => (j === i ? { ...x, unit_cost: n } : x)))} className="py-1" />
+                          {isi > 0 && <div className="text-right text-xs text-muted">per {r.unit} · 1 dus = {num(r.unit_cost * isi)}</div>}
                         </td>
                       )}
                       <td>
@@ -420,7 +450,8 @@ function AdjustModal({ mode, products, stockMap, onClose, onSaved }: { mode: Mod
                         </Button>
                       </td>
                     </tr>
-                  ))}
+                    );
+                  })}
                 </tbody>
               </table>
             )}
