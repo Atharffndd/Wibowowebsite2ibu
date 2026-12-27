@@ -9,7 +9,7 @@
 
 ## 1. Ringkasan
 
-Website internal **Wibowo Supplier / Kios Wibowo** (Pasar Wage, Purwokerto): nota penjualan + Surat Jalan (cetak/PDF/WhatsApp) dengan cap & tanda tangan, barang & harga, stok 2 gudang, pelanggan, supplier, piutang, hutang, retur, biaya, laporan.
+Website internal **Wibowo Supplier** (Jl. Pertabatan) dan, dari kode yang sama, **Kios Wibowo** (Pasar Wage, lihat "Kios Wibowo" di bawah): nota penjualan + Surat Jalan (cetak/PDF/WhatsApp) dengan cap & tanda tangan, barang & harga, stok 2 gudang, pelanggan, supplier, piutang, hutang, retur, biaya, laporan.
 
 | Hal | Nilai |
 |---|---|
@@ -27,10 +27,10 @@ Catatan kuota: org Supabase "Atharffndd" paket free = maks 2 project aktif (tiga
 ## 2. Data bisnis
 
 - **Kop nota:** "Wibowo Supplier" (settings.company_name = `Wibowo`, kop menambahkan " Supplier")
-- **Alamat (2 baris):** "Wibowo Supplier = Jl Pertabatan 01, Nomor 09" / "Kios Wibowo = Pasar Wage, Pintu Timur Blok C"
+- **Alamat:** "Jl Pertabatan 01, Nomor 09" (sejak 27 Des 2026; sebelumnya 2 baris: Pertabatan + Pasar Wage)
 - **HP:** 0877-3720-7969 · 0878-3720-7969
 - **Rekening A.N. Sugi Hastuti:** BNI 1909444267 · BRI 007701022050531 · BCA 3580291936 · MANDIRI 1800013878311 · BSI 7137081436 · Seabank 901280257070
-- **Cap + tanda tangan:** `public/ttd.png` (kotak biru "Kios Wibowo (Blok C-Pasar Wage, Purwokerto) 0878-3720-7969 / 0878-3720-7970" + paraf). Wajib di setiap nota & Surat Jalan.
+- **Cap + tanda tangan:** `public/ttd.png` (kotak biru "Wibowo Supplier (Jl. Pertabatan 01 No. 09, Purwokerto) 0878-3720-7969 / 0878-3720-7970" + paraf). Wajib di setiap nota & Surat Jalan.
 - **Gudang:** Gudang 1-P (default), Gudang 2-R — dipilih per barang.
 - **Nomor:** `INV/YYYY/MM/NNNN` (reset tiap bulan), `BM/…`, `RJ/…`, `RB/…`. PPN tidak dipakai.
 - **Kendaraan Surat Jalan:** Mobil / Pick-up · B 2914 WFK, R 8287 AM, Z 9016 HB.
@@ -218,6 +218,15 @@ Ambil definisi terbaru: `select pg_get_functiondef('public.save_sale(jsonb)'::re
 - **Satuan standar**: bentuk standar = huruf kecil tanpa spasi; ejaan umum digabung lewat tabel `unit_alias` (ball→bal, botol/btol→btl, btir/btit→butir, jrigen/jligen→jirigen, ikat→iket, lmbr→lembar, rcg→renceng, L→liter, boks→box). Fungsi `norm_unit()` + pemicu `norm_unit_trg` di semua tabel bersatuan (jalan saat insert / saat kolom satuan diubah); di layar, `lib/units.ts` memperbaiki satuan begitu kolomnya ditinggalkan. Migrasi `0008` (fungsi, pemicu) dan `0008b` (perapian data lama, sekali jalan; cadangan nilai asli di schema `bak_units`).
 - Tiga Putra: satuan kembar `Dus`/`KG` sudah diselesaikan (26 Des 2026).
 - Wibowo: data nota dari situs lama (notawibowo) sudah dipindah (700 nota, 6 Agu–3 Nov 2026), stok mulai nol, semua nota tercatat lunas. Laba Wibowo belum bermakna sampai harga beli diisi lewat Barang Masuk.
+
+## Pembaruan 27 Des 2026: Kios Wibowo (website ketiga) & alamat/cap Wibowo Supplier (pilihan pemilik)
+
+- **Kios Wibowo:** https://notakioswibowo.vercel.app, Vercel project `notakioswibowo`, repo & kode ini juga, env `NEXT_PUBLIC_USAHA=kios`. Perbedaan hanya di `lib/usaha.ts` (nama, cap, schema).
+- **Data Kios** di schema `kios` pada Supabase yang sama (paket free maks 2 project aktif). Terpisah penuh: tidak ada relasi atau fungsi yang menyentuh `public`. Migrasi `0016` (buat + isi awal) dan `0017` (buka API).
+- **Isi awal Kios:** 753 barang + satuan + harga jual, 170 pelanggan, 12 supplier (yang aktif), 2 gudang, rekening sama. HPP 0, stok 0, tanpa nota/BM/pembayaran/retur/Surat Jalan/riwayat harga; nomor dokumen mulai 0001.
+- **Kop Kios:** Pasar Wage, Pintu Timur Blok C; HP 0877-3720-7969 · 0878-3720-7969 · 0878-3720-7970; cap lama `public/ttd-kios.png`.
+- **Wibowo Supplier:** alamat nota hanya Pertabatan; cap baru `public/ttd.png` (tulisan digambar ulang, paraf dari cap asli). Nota lama yang dicetak ulang ikut alamat & cap baru; angka tidak berubah.
+- **Migrasi berikutnya wajib dijalankan untuk `public` dan `kios`.** Unggahan TTD dua website memakai bucket `branding` yang sama (nama file unik).
 
 ## Pembaruan 27 Des 2026: aturan dus & pcs, HPP di nota (pilihan pemilik)
 - **Satu barang = satu stok dalam satuan dasar (pcs).** Dus hanya kelipatan (isi). Tampilan stok dipecah lewat `stokText` di `lib/units.ts`: "99 dus + 25 pcs". Stok opname, stok awal, dan transfer diisi dus + pcs (`QtyDus` di halaman Stok). Export Excel tetap angka satuan dasar.

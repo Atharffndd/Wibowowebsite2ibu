@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { AppProvider } from "./AppContext";
 import { cx } from "./ui";
+import { USAHA } from "@/lib/usaha";
 
 const NAV: { group: string; items: { href: string; label: string; icon: string; also?: string }[] }[] = [
   { group: "", items: [{ href: "/", label: "Dashboard", icon: "▦" }] },
@@ -56,7 +57,7 @@ export function Shell({ children }: { children: ReactNode }) {
         {/* Topbar HP & iPad tegak: menu dibuka lewat tombol ☰ */}
         <div className="lg:hidden no-print sticky top-0 z-30 flex items-center justify-between bg-white border-b border-line px-3 py-2">
           <button onClick={() => setOpen(!open)} className="flex h-11 w-11 items-center justify-center rounded-lg text-2xl leading-none hover:bg-slate-50" aria-label="Menu">☰</button>
-          <span className="font-bold text-brand">Wibowo</span>
+          <span className="font-bold text-brand">{USAHA.nama}</span>
           <span className="w-11" />
         </div>
 
@@ -67,8 +68,8 @@ export function Shell({ children }: { children: ReactNode }) {
           )}
         >
           <div className="px-5 py-4 border-b border-line">
-            <div className="text-lg font-extrabold text-brand leading-tight">WIBOWO</div>
-            <div className="text-[11px] tracking-[0.3em] text-muted">SUPPLIER</div>
+            <div className="text-lg font-extrabold text-brand leading-tight">{USAHA.logo[0]}</div>
+            <div className="text-[11px] tracking-[0.3em] text-muted">{USAHA.logo[1]}</div>
           </div>
           <nav className="flex-1 overflow-y-auto px-3 py-3 space-y-4">
             {NAV.map((g) => (
@@ -90,7 +91,7 @@ export function Shell({ children }: { children: ReactNode }) {
               </div>
             ))}
           </nav>
-          <div className="border-t border-line p-3 text-xs text-muted">Wibowo Supplier · Pasar Wage, Purwokerto</div>
+          <div className="border-t border-line p-3 text-xs text-muted">{USAHA.nama} · {USAHA.lokasi}</div>
         </aside>
         {open && <div className="fixed inset-0 z-30 bg-black/30 lg:hidden no-print" onClick={() => setOpen(false)} />}
 

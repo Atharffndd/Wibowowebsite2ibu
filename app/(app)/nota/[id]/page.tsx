@@ -15,6 +15,7 @@ import { ShareDoc } from "@/components/ShareDoc";
 import { PaymentList, PaymentModal, type Payment } from "@/components/Payments";
 import { payStatus } from "@/components/status";
 import { Badge, Button, Card, ErrorBox, Loading } from "@/components/ui";
+import { namaUsaha } from "@/lib/usaha";
 
 export default function NotaDetail() {
   const { id } = useParams<{ id: string }>();
@@ -57,7 +58,7 @@ export default function NotaDetail() {
   const batal = sale.status === "batal"; // nota batal: uangnya ikut batal
   const remaining = batal ? 0 : balance(sale);
   // dua baris yang menyertai PDF di WhatsApp
-  const waSummary = `Nota ${sale.number}${sale.customer_name ? ` (${sale.customer_name})` : ""}\n${settings.company_name} Supplier · Total ${rp(sale.total)}`;
+  const waSummary = `Nota ${sale.number}${sale.customer_name ? ` (${sale.customer_name})` : ""}\n${namaUsaha(settings)} · Total ${rp(sale.total)}`;
 
   async function cancel() {
     if (!confirm(`Batalkan nota ${sale.number}? Stok akan dikembalikan${Number(sale.paid_amount) > 0 ? ` dan pembayaran ${rp(sale.paid_amount)} ikut batal` : ""}.`)) return;
@@ -68,7 +69,7 @@ export default function NotaDetail() {
 
   function notaWAText() {
     return [
-      `*${settings.company_name} Supplier*`,
+      `*${namaUsaha(settings)}*`,
       `Nota: ${sale.number}`,
       `Tanggal: ${tanggal(sale.date)}`,
       `Kepada: ${sale.customer_name}`,

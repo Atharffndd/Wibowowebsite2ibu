@@ -11,10 +11,25 @@ Bahasa tampilan & komunikasi dengan pemilik: **Bahasa Indonesia**. Mata uang Rup
 - Supabase project **`Wibowowebsite`** (id `taujhusvykjttgdippxj`, region ap-southeast-1, org "Atharffndd", paket free). JANGAN tertukar dengan Tiga Putra (`frphemxcondxdbcbnjnh`).
 - Perubahan database lewat Supabase MCP (`apply_migration`) dan dicatat di `supabase/migrations/`.
 
+## Dua website, satu kode (27 Des 2026)
+Repo ini dipakai **dua** Vercel project. Push ke `main` memasang **keduanya**; cek dua-duanya.
+
+| | Wibowo Supplier | Kios Wibowo |
+|---|---|---|
+| Live | notawibowosupplier.vercel.app | notakioswibowo.vercel.app |
+| Vercel project | `wibowo-supplier` | `notakioswibowo` (env `NEXT_PUBLIC_USAHA=kios`) |
+| Data (Supabase yang sama) | schema `public` | schema `kios` (terpisah penuh) |
+| Cap | `public/ttd.png` | `public/ttd-kios.png` |
+| Alamat nota | Jl Pertabatan 01, Nomor 09 | Pasar Wage, Pintu Timur Blok C |
+
+- Perbedaan merek/schema hanya di `lib/usaha.ts`.
+- **Setiap migrasi harus dijalankan untuk `public` DAN `kios`** (ganti nama schema dan `search_path`). Jangan mengubah data satu usaha lewat schema yang lain.
+- Schema `kios` dibuka di API lewat `pgrst.db_schemas` (migrasi 0017). Kalau pengaturan Data API di dashboard Supabase disimpan ulang, pastikan `kios` tetap ada.
+
 ## Data bisnis
-- Kop: **Wibowo Supplier** — "Wibowo Supplier = Jl Pertabatan 01, Nomor 09" / "Kios Wibowo = Pasar Wage, Pintu Timur Blok C" — HP 0877-3720-7969 · 0878-3720-7969
+- Kop: **Wibowo Supplier** — "Jl Pertabatan 01, Nomor 09" (hanya Pertabatan sejak 27 Des 2026) — HP 0877-3720-7969 · 0878-3720-7969
 - Rekening A.N. **Sugi Hastuti**: BNI 1909444267, BRI 007701022050531, BCA 3580291936, MANDIRI 1800013878311, BSI 7137081436, Seabank 901280257070
-- Cap + tanda tangan: `public/ttd.png` (kotak biru "Kios Wibowo" + paraf) — **wajib tampil di setiap nota & Surat Jalan** (bisa diganti di Pengaturan).
+- Cap + tanda tangan: `public/ttd.png` (kotak biru "Wibowo Supplier" + Jl. Pertabatan + paraf) — **wajib tampil di setiap nota & Surat Jalan** (bisa diganti di Pengaturan).
 - Gudang **Gudang 1-P** & **Gudang 2-R**, dipilih per barang (default 1-P). Nota cetak tidak menampilkan gudang & menggabungkan baris sama.
 - Nomor nota `INV/YYYY/MM/NNNN` (reset tiap bulan). PPN tidak dipakai. HPP rata-rata tertimbang.
 - Surat Jalan dari nota atau **tanpa nota** (`delivery_note_items`, nomor `SJ/YYYY/MM/NNNN`, tidak mengurangi stok); kendaraan Mobil/Pick-up; B 2914 WFK / R 8287 AM / Z 9016 HB.

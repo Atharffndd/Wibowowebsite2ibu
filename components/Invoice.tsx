@@ -2,6 +2,7 @@
 
 import type { Sale, SaleItem, Settings, Warehouse } from "@/lib/types";
 import { num, qty, tanggal } from "@/lib/format";
+import { USAHA, namaUsaha } from "@/lib/usaha";
 
 /** Tampilan nota — mengikuti format nota contoh (cetak A4/A5). TTD + paraf selalu tampil. */
 type Row = { key: string; name: string; unit: string; price: number; qty: number; subtotal: number; sources: { wh: string; qty: number }[] };
@@ -32,7 +33,7 @@ export function mergeRows(items: SaleItem[], sale: Pick<Sale, "warehouse_id"> | 
 export function Invoice({ sale, items, settings, warehouses = [] }: { sale: Sale; items: SaleItem[]; settings: Settings; warehouses?: Warehouse[] }) {
   const rows = mergeRows(items, sale);
   const whName = (id: string) => warehouses.find((w) => w.id === id)?.name ?? "";
-  const sig = settings.signature_url || "/ttd.png";
+  const sig = settings.signature_url || USAHA.ttd;
   const showTax = Number(sale.tax_amount) > 0 || Number(sale.tax_percent) > 0;
   const hasExtras = Number(sale.discount) > 0 || Number(sale.shipping) > 0 || showTax;
 
@@ -41,7 +42,7 @@ export function Invoice({ sale, items, settings, warehouses = [] }: { sale: Sale
       {/* Kop */}
       <div className="flex justify-between items-start gap-6">
         <div>
-          <div className="text-[28px] font-extrabold tracking-tight leading-none mb-2">{settings.company_name} Supplier</div>
+          <div className="text-[28px] font-extrabold tracking-tight leading-none mb-2">{namaUsaha(settings)}</div>
           {settings.address && <div className="whitespace-pre-line">{settings.address}</div>}
           {settings.phone && <div>{settings.phone}</div>}
         </div>

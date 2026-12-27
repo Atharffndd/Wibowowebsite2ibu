@@ -11,6 +11,7 @@ import { useApp } from "@/components/AppContext";
 import { SuratJalan } from "@/components/SuratJalan";
 import { ShareDoc } from "@/components/ShareDoc";
 import { Badge, Button, ErrorBox, Loading } from "@/components/ui";
+import { namaUsaha } from "@/lib/usaha";
 
 export default function SuratJalanDetail() {
   const { id } = useParams<{ id: string }>();
@@ -62,7 +63,7 @@ export default function SuratJalanDetail() {
             docRef={docRef}
             fileName={fileName}
             printLabel="🖨 Cetak Surat Jalan"
-            caption={`Surat Jalan ${sj.number} — ${settings.company_name} Supplier`}
+            caption={`Surat Jalan ${sj.number} — ${namaUsaha(settings)}`}
             waText={suratJalanWAText(sj, src, settings)}
             phone={src.phone}
           />

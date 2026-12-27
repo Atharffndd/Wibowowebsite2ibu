@@ -5,6 +5,7 @@ import { tanggal } from "./format";
 import type { DeliveryNote, Sale, SaleItem, Settings } from "./types";
 import { mergeRows } from "@/components/Invoice";
 import { qty } from "./format";
+import { namaUsaha } from "./usaha";
 
 export type NotaSource = { sale: Sale; items: SaleItem[]; address: string | null; phone: string | null };
 /** Sumber barang Surat Jalan: nota (sale terisi) atau daftar barang sendiri (sale = null) */
@@ -55,7 +56,7 @@ export async function loadDeliveryNotes(saleId: string): Promise<DeliveryNote[]>
 export function suratJalanWAText(sj: DeliveryNote, src: SJSource, settings: Settings): string {
   const rows = mergeRows(src.items, src.sale);
   const lines = [
-    `*${settings.company_name} Supplier*`,
+    `*${namaUsaha(settings)}*`,
     `*SURAT JALAN* No: ${sj.number}`,
     `Tanggal: ${tanggal(sj.date)}`,
     `Kepada: ${sj.recipient_name}`,

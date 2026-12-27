@@ -5,6 +5,7 @@ import { sb, errMsg } from "@/lib/supabase";
 import type { Bank, Settings } from "@/lib/types";
 import { useApp } from "@/components/AppContext";
 import { Button, Card, ErrorBox, Field, Input, NumInput, PageHeader, Table, Textarea } from "@/components/ui";
+import { USAHA, namaUsaha } from "@/lib/usaha";
 
 export default function PengaturanPage() {
   const { settings, reloadMaster } = useApp();
@@ -56,7 +57,7 @@ export default function PengaturanPage() {
       <div className="grid xl:grid-cols-2 gap-4 items-start">
         <Card title="Kop nota">
           <div className="space-y-3">
-            <Field label="Nama perusahaan" hint={`Tampil sebagai "${f.company_name} Supplier"`}>
+            <Field label="Nama perusahaan" hint={`Tampil sebagai "${namaUsaha(f)}"`}>
               <Input value={f.company_name} onChange={(e) => setF({ ...f, company_name: e.target.value })} />
             </Field>
             <Field label="Alamat">
@@ -124,7 +125,7 @@ export default function PengaturanPage() {
         <Card title="Tanda tangan & paraf (tampil di setiap nota)">
           <div className="flex flex-wrap gap-4 items-center">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={f.signature_url || "/ttd.png"} alt="TTD" className="h-32 w-auto border border-line rounded-lg bg-white p-2" />
+            <img src={f.signature_url || USAHA.ttd} alt="TTD" className="h-32 w-auto border border-line rounded-lg bg-white p-2" />
             <div className="space-y-2">
               <label className="inline-block">
                 <span className="inline-flex cursor-pointer items-center rounded-lg border border-line bg-white px-4 py-2 text-sm font-medium hover:bg-slate-50">Ganti gambar…</span>

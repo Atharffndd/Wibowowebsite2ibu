@@ -3,6 +3,7 @@
 import type { Sale, SaleItem, Settings } from "@/lib/types";
 import { qty, tanggal } from "@/lib/format";
 import { mergeRows } from "./Invoice";
+import { USAHA, namaUsaha } from "@/lib/usaha";
 
 export type SuratJalanData = {
   number: string;
@@ -23,7 +24,7 @@ export type SuratJalanData = {
  */
 export function SuratJalan({ sj, sale, items, settings }: { sj: SuratJalanData; sale: Sale | null; items: SaleItem[]; settings: Settings }) {
   const rows = mergeRows(items, sale);
-  const sig = settings.signature_url || "/ttd.png";
+  const sig = settings.signature_url || USAHA.ttd;
   const vehicle = [sj.vehicle_type, sj.vehicle_number].filter(Boolean);
 
   return (
@@ -31,7 +32,7 @@ export function SuratJalan({ sj, sale, items, settings }: { sj: SuratJalanData; 
       {/* Kop — sama dengan nota */}
       <div className="flex justify-between items-start gap-6">
         <div>
-          <div className="text-[28px] font-extrabold tracking-tight leading-none mb-2">{settings.company_name} Supplier</div>
+          <div className="text-[28px] font-extrabold tracking-tight leading-none mb-2">{namaUsaha(settings)}</div>
           {settings.address && <div className="whitespace-pre-line">{settings.address}</div>}
           {settings.phone && <div>{settings.phone}</div>}
         </div>

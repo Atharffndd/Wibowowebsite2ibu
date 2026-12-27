@@ -1,9 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import { USAHA } from "@/lib/usaha";
 
 export const metadata: Metadata = {
-  title: "Wibowo Supplier",
-  description: "Sistem nota, stok & penjualan Wibowo Supplier",
+  title: USAHA.nama,
+  description: `Sistem nota, stok & penjualan ${USAHA.nama}`,
   icons: { icon: "/icon.svg" },
 };
 

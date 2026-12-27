@@ -1,4 +1,5 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { USAHA } from "./usaha";
 
 // Publishable key memang aman berada di browser; data dilindungi Row Level Security (hanya staff).
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL || "https://taujhusvykjttgdippxj.supabase.co";
@@ -34,7 +35,7 @@ const trackedFetch: typeof fetch = async (input, init) => {
 };
 
 export function sb(): SupabaseClient {
-  if (!client) client = createClient(url, key, { auth: { persistSession: true, autoRefreshToken: true }, global: { fetch: trackedFetch } });
+  if (!client) client = createClient(url, key, { db: { schema: USAHA.schema as "public" }, auth: { persistSession: true, autoRefreshToken: true }, global: { fetch: trackedFetch } });
   return client;
 }
 
