@@ -241,7 +241,7 @@ export default function BarangPage() {
                       .sort((a, b) => Number(a.factor) - Number(b.factor))
                       .map((u) => (
                         <div key={u.unit} className="md:whitespace-nowrap">
-                          <span className="inline-block min-w-12 font-medium">{u.unit}</span>
+                          <span className="inline-block min-w-7 md:min-w-12 font-medium">{u.unit}</span>
                           {Number(u.factor) !== 1 && <span className="text-xs text-muted"> ({qty(u.factor)} {p.base_unit}) </span>}
                           <span className="tabular-nums">
                             {num(Number(u.price_wholesale) || Number(u.price_retail))}
