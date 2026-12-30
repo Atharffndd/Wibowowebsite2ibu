@@ -6,6 +6,7 @@ import { flushSync } from "react-dom";
 import type { LineItem, Product, Warehouse } from "@/lib/types";
 import type { StockAll } from "@/lib/hooks";
 import { num, qty as fq, rp } from "@/lib/format";
+import { SelectBar, toggle } from "./SelectBar";
 import { Button, Input, NumInput, Select, cx } from "./ui";
 
 type PriceFn = (p: Product, unit: string) => Promise<number> | number;
@@ -251,6 +252,13 @@ export function ItemsEditor({
   }
 
   const update = (key: string, patch: Partial<LineItem>) => setItems((its) => its.map((x) => (x.key === key ? { ...x, ...patch } : x)));
+  const [picked, setPicked] = useState<Set<string>>(new Set());
+  const chosen = items.filter((it) => picked.has(it.key));
+  function hapusTerpilih() {
+    if (!confirm(`Hapus ${chosen.length} barang dari daftar ini?`)) return;
+    setItems((its) => its.filter((x) => !picked.has(x.key)));
+    setPicked(new Set());
+  }
   const whCode = (id: string) => warehouses.find((w) => w.id === id)?.code ?? "?";
 
   return (
@@ -269,6 +277,16 @@ export function ItemsEditor({
       </datalist>
       {items.length > 0 && (
         <div className="space-y-2">
+          {items.length > 1 && (
+            <SelectBar
+              count={chosen.length}
+              total={items.length}
+              hint="Pilih semua, atau centang barang yang mau dihapus"
+              onAll={() => setPicked(new Set(items.map((it) => it.key)))}
+              onClear={() => setPicked(new Set())}
+              onDelete={hapusTerpilih}
+            />
+          )}
           {items.map((it, i) => {
             const p = byId[it.product_id];
             const units = p?.product_units?.length ? p.product_units : [{ unit: it.unit, factor: it.factor }];
@@ -281,6 +299,11 @@ export function ItemsEditor({
               <div key={it.key} data-row className={cx("rounded-lg border bg-white p-3", short ? "border-red-300" : isNew ? "border-brand/40" : "border-line")}>
                 {/* Baris 1: nomor, nama barang, info stok, hapus */}
                 <div className="flex items-start gap-2">
+                  {items.length > 1 && (
+                    <label className="-m-2 p-2 mt-[-5px] shrink-0 cursor-pointer">
+                      <input type="checkbox" checked={picked.has(it.key)} onChange={() => setPicked((s) => toggle(s, it.key))} aria-label={`Pilih ${it.name}`} />
+                    </label>
+                  )}
                   <span className="mt-1 w-6 shrink-0 text-sm text-muted tabular-nums">{i + 1}.</span>
                   <div className="min-w-0 flex-1">
                     <input

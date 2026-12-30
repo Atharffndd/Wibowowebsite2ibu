@@ -5,13 +5,17 @@ import { useEffect, useState } from "react";
 import { sb } from "@/lib/supabase";
 import { useAsync } from "@/lib/hooks";
 import { saveNotaCtx } from "@/lib/notaNav";
-import { addDays, num, tglPendek, today } from "@/lib/format";
+import { addDays, num, rp, tglPendek, today } from "@/lib/format";
 import { balance, type Sale } from "@/lib/types";
 import { payStatus } from "@/components/status";
+import { SelectBar, toggle } from "@/components/SelectBar";
 import { ExportNotaDialog } from "@/components/ExportNotaDialog";
 import { Button, Card, Empty, ErrorBox, Field, Input, Loading, PageHeader, Select, Table } from "@/components/ui";
 
 const PAGE = 50;
+
+/** Nota yang sudah ada returnya tidak ikut: stok returnya sudah kembali, bisa terhitung dua kali */
+const bisaDihapus = (s: Pick<Sale, "status" | "return_amount">) => s.status === "aktif" && Number(s.return_amount) === 0;
 
 export default function NotaList() {
   const [from, setFrom] = useState(addDays(today(), -30));
@@ -20,13 +24,15 @@ export default function NotaList() {
   const [status, setStatus] = useState("aktif");
   const [page, setPage] = useState(0);
   const [exportOpen, setExportOpen] = useState(false);
+  const [picked, setPicked] = useState<Set<string>>(new Set());
+  const [busy, setBusy] = useState(false);
 
   // Simpan filter daftar agar tombol Sebelumnya/Berikutnya di detail nota mengikuti daftar ini
   useEffect(() => {
     saveNotaCtx({ from, to, q, status });
   }, [from, to, q, status]);
 
-  const { data, error, loading } = useAsync(async () => {
+  const { data, error, loading, reload } = useAsync(async () => {
     let query = sb()
       .from("sales")
       .select("*", { count: "exact" })
@@ -44,6 +50,51 @@ export default function NotaList() {
 
   const rows = data?.rows ?? [];
   const total = rows.reduce((s, r) => s + Number(r.total), 0);
+  // hanya yang tampil di halaman ini yang terhitung terpilih (ganti filter/halaman = pilihan lama tidak ikut)
+  const canPick = rows.filter(bisaDihapus);
+  const chosen = canPick.filter((r) => picked.has(r.id));
+
+  /** "Hapus" = batalkan: stok kembali, uang ikut batal, catatan tetap ada */
+  async function hapusTerpilih() {
+    setBusy(true);
+    try {
+      // baca ulang: nota bisa berubah di perangkat lain sejak daftar dibuka
+      const { data: fresh, error } = await sb()
+        .from("sales")
+        .select("id, number, status, total, paid_amount, return_amount, delivery_notes(status)")
+        .in("id", chosen.map((r) => r.id))
+        .order("number");
+      if (error) throw error;
+      const list = ((fresh ?? []) as unknown as (Sale & { delivery_notes: { status: string }[] })[]).filter(bisaDihapus);
+      const sum = (k: "total" | "paid_amount") => list.reduce((s, r) => s + Number(r[k]), 0);
+      const sj = list.filter((r) => r.delivery_notes.some((d) => d.status === "aktif")).length;
+      const skipped = chosen.length - list.length;
+      const pesan = [
+        `Hapus ${list.length} nota? Total ${rp(sum("total"))}.`,
+        "",
+        "• Stok barangnya dikembalikan.",
+        sum("paid_amount") > 0 && `• Pembayaran ${rp(sum("paid_amount"))} ikut batal.`,
+        sj > 0 && `• ${sj} nota punya Surat Jalan. Surat Jalannya tidak ikut batal.`,
+        skipped > 0 && `• ${skipped} nota dilewati karena baru saja dibatalkan atau diretur.`,
+        "",
+        "Nota pindah ke status Batal dan tidak bisa diaktifkan lagi.",
+      ];
+      if (list.length === 0) alert("Nota yang dipilih baru saja dibatalkan atau diretur. Tidak ada yang dihapus.");
+      else if (!confirm(pesan.filter((l) => l !== false).join("\n"))) return;
+      const gagal: string[] = [];
+      for (const r of list) {
+        const { error } = await sb().rpc("cancel_document", { p_kind: "sale", p_id: r.id });
+        if (error) gagal.push(`${r.number}: ${error.message}`);
+      }
+      if (gagal.length) alert(`${list.length - gagal.length} nota terhapus, ${gagal.length} gagal:\n${gagal.join("\n")}`);
+      setPicked(new Set());
+      reload();
+    } catch (e) {
+      alert((e as { message?: string }).message ?? "Gagal menghapus nota");
+    } finally {
+      setBusy(false);
+    }
+  }
 
   return (
     <>
@@ -87,9 +138,21 @@ export default function NotaList() {
         ) : rows.length === 0 ? (
           <Empty>Tidak ada nota pada periode ini.</Empty>
         ) : (
-          <Table>
+          <>
+          <SelectBar
+            count={chosen.length}
+            total={canPick.length}
+            info={rp(chosen.reduce((s, r) => s + Number(r.total), 0))}
+            hint="Pilih semua, atau centang nota yang mau dihapus"
+            busy={busy}
+            onAll={() => setPicked(new Set(canPick.map((r) => r.id)))}
+            onClear={() => setPicked(new Set())}
+            onDelete={hapusTerpilih}
+          />
+          <Table className="mt-2">
             <thead>
               <tr>
+                <th className="w-10" aria-label="Pilih" />
                 <th>No. Nota</th>
                 <th>Tanggal</th>
                 <th>Pelanggan</th>
@@ -100,7 +163,12 @@ export default function NotaList() {
             </thead>
             <tbody>
               {rows.map((s) => (
-                <tr key={s.id}>
+                <tr key={s.id} className={chosen.includes(s) ? "bg-red-50" : undefined}>
+                  <td className="!p-0">
+                    <label className="flex items-center justify-center min-h-11 w-10 cursor-pointer" title={s.status === "aktif" && !bisaDihapus(s) ? "Ada retur, tidak bisa dihapus dari daftar" : undefined}>
+                      <input type="checkbox" checked={chosen.includes(s)} disabled={busy || !bisaDihapus(s)} onChange={() => setPicked((p) => toggle(p, s.id))} aria-label={`Pilih ${s.number}`} />
+                    </label>
+                  </td>
                   <td>
                     <Link href={`/nota/${s.id}`} className="text-brand font-medium hover:underline font-mono text-[13px]">
                       {s.number}
@@ -116,12 +184,13 @@ export default function NotaList() {
             </tbody>
             <tfoot>
               <tr className="font-semibold">
-                <td colSpan={3}>Total halaman ini ({rows.length} nota)</td>
+                <td colSpan={4}>Total halaman ini ({rows.length} nota)</td>
                 <td className="num">{num(total)}</td>
                 <td colSpan={2} />
               </tr>
             </tfoot>
           </Table>
+          </>
         )}
         {data && data.count > PAGE && (
           <div className="flex items-center justify-between mt-4 text-sm">

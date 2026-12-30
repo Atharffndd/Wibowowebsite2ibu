@@ -234,3 +234,8 @@ Ambil definisi terbaru: `select pg_get_functiondef('public.save_sale(jsonb)'::re
 - **HPP** tampil di bawah kolom Harga jual di form nota, mengikuti satuan (`avg_cost` x isi). Hanya patokan di layar, tidak tercetak.
 - **Harga pcs seharusnya lebih mahal** dari harga dus dibagi isi: peringatan (`peringatanEceran`) di Barang & Harga; tidak menolak simpan dan tidak mengubah harga.
 - 56 barang punya dua satuan dengan isi sama (mis. box = pcs); 41 barang hanya punya dus. Daftar isian sudah diberikan ke pemilik, menunggu angka isi. HPP & stok barang itu belum bisa dipercaya untuk satuan besarnya.
+
+## Pembaruan 30 Des 2026: pilih beberapa lalu hapus (permintaan pemilik)
+- **Daftar Nota** (`app/(app)/nota/page.tsx`): centang beberapa nota (atau semua di halaman itu, maks 50) lalu **Hapus**. Artinya sama dengan **Batalkan**: memanggil `cancel_document` per nota, stok kembali, pembayaran ikut batal, catatan tetap ada. Nota batal dan nota yang sudah ada retur (`return_amount` > 0) tidak bisa dicentang, karena stok returnya sudah kembali. Surat Jalan tidak ikut batal; konfirmasi memberi tahu. Data dibaca ulang sebelum konfirmasi.
+- **Barang di form** (`ItemsEditor`: Nota, Barang Masuk, Retur, Surat Jalan tanpa nota): centang beberapa barang lalu **Hapus**; baru berlaku saat dokumen disimpan. Nota lama tetap terkunci.
+- Bilah bersama: `components/SelectBar.tsx`. Tanpa migrasi.
