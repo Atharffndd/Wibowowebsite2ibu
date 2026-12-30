@@ -1,6 +1,7 @@
 "use client";
 
 import { SearchSelect } from "@/components/SearchSelect";
+import { SelectBar, toggle } from "@/components/SelectBar";
 import { normalizeUnit, peringatanEceran, stokText } from "@/lib/units";
 import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
@@ -17,6 +18,8 @@ export default function BarangPage() {
   const [showInactive, setShowInactive] = useState(false);
   const [edit, setEdit] = useState<Product | "new" | null>(null);
   const [importMsg, setImportMsg] = useState<string | null>(null);
+  const [picked, setPicked] = useState<Set<string>>(new Set());
+  const [busy, setBusy] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
   const { data, error, loading, reload } = useAsync(async () => {
@@ -36,6 +39,35 @@ export default function BarangPage() {
         (!s || p.name.toLowerCase().includes(s) || (p.sku ?? "").toLowerCase().includes(s)),
     );
   }, [data, q, cat, showInactive]);
+
+  // hanya barang aktif yang sedang tampil yang terhitung terpilih
+  const canPick = rows.filter((p) => p.active);
+  const chosen = canPick.filter((p) => picked.has(p.id));
+
+  /** "Hapus" = nonaktifkan: nota lama tetap, bisa diaktifkan lagi lewat Ubah */
+  async function hapusTerpilih() {
+    const names = chosen.slice(0, 10).map((p) => `• ${p.name}`);
+    if (chosen.length > 10) names.push(`• dan ${chosen.length - 10} barang lainnya`);
+    const stok = chosen.filter((p) => Number(p.stock_total) !== 0).length;
+    const pesan = [`Hapus ${chosen.length} barang dari daftar?`, ...names, ""];
+    if (stok) pesan.push(`PERHATIAN: ${stok} barang masih punya stok. Stoknya ikut hilang dari halaman stok.`);
+    pesan.push("Nota lama tidak berubah. Barang bisa diaktifkan lagi lewat Tampilkan nonaktif.");
+    if (!confirm(pesan.join("\n"))) return;
+    setBusy(true);
+    try {
+      const ids = chosen.map((p) => p.id);
+      for (let i = 0; i < ids.length; i += 100) {
+        const { error } = await sb().from("products").update({ active: false, updated_at: new Date().toISOString() }).in("id", ids.slice(i, i + 100));
+        if (error) throw error;
+      }
+      setPicked(new Set([...picked].filter((id) => !ids.includes(id))));
+    } catch (e) {
+      alert("Gagal menghapus: " + errMsg(e));
+    } finally {
+      await reload();
+      setBusy(false);
+    }
+  }
 
   async function doExport() {
     const out: Record<string, unknown>[] = [];
@@ -178,9 +210,20 @@ export default function BarangPage() {
         ) : rows.length === 0 ? (
           <Empty>Belum ada barang.</Empty>
         ) : (
-          <Table>
+          <>
+          <SelectBar
+            count={chosen.length}
+            total={canPick.length}
+            hint="Pilih semua, atau centang barang yang mau dihapus"
+            busy={busy}
+            onAll={() => setPicked(new Set([...picked, ...canPick.map((p) => p.id)]))}
+            onClear={() => setPicked(new Set())}
+            onDelete={hapusTerpilih}
+          />
+          <Table className="mt-2">
             <thead>
               <tr>
+                <th className="w-10" aria-label="Pilih" />
                 <th>Barang</th>
                 <th>Satuan & harga jual</th>
                 <th className="text-right">HPP / sat. dasar</th>
@@ -192,7 +235,12 @@ export default function BarangPage() {
               {rows.map((p) => {
                 const low = Number(p.min_stock) > 0 && Number(p.stock_total) <= Number(p.min_stock);
                 return (
-                  <tr key={p.id} className={p.active ? "" : "opacity-50"}>
+                  <tr key={p.id} className={!p.active ? "opacity-50" : picked.has(p.id) ? "bg-red-50" : ""}>
+                    <td className="!p-0">
+                      <label className="flex items-center justify-center min-h-11 w-10 cursor-pointer">
+                        <input type="checkbox" checked={p.active && picked.has(p.id)} disabled={busy || !p.active} onChange={() => setPicked((s) => toggle(s, p.id))} aria-label={`Pilih ${p.name}`} />
+                      </label>
+                    </td>
                     <td className="min-w-44">
                       <Link href={`/barang/${p.id}`} className="font-medium text-brand hover:underline">
                         {p.name}
@@ -235,6 +283,7 @@ export default function BarangPage() {
               })}
             </tbody>
           </Table>
+          </>
         )}
         <p className="text-xs text-muted mt-4">
           Format import Excel: kolom <b>Nama Barang</b>, <b>Satuan</b>, <b>Harga Jual</b> (atau Harga), <b>Isi</b> (konversi ke satuan dasar), <b>Kategori</b>, <b>Kode</b>, <b>Stok Minimal</b>. Barang dengan nama sama akan diperbarui.

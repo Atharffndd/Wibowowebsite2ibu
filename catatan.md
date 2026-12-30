@@ -245,3 +245,7 @@ Ambil definisi terbaru: `select pg_get_functiondef('public.save_sale(jsonb)'::re
 - `cancel_document` **menolak** dokumen yang masih punya retur aktif: batalkan returnya dulu di menu Retur. Tombol Batalkan memberi tahu sebelum konfirmasi.
 - `save_return` menolak dokumen yang sudah batal.
 - `cek_retur` (dipanggil `save_return`, `save_sale_ex`, `save_purchase_ex`): total retur per barang tidak boleh melebihi isi dokumen, baik karena retur berulang maupun karena dokumen diubah setelah diretur.
+
+## Pembaruan 30 Des 2026: pilih beberapa barang lalu hapus di Barang & Harga (permintaan pemilik)
+- `app/(app)/barang/page.tsx` memakai `SelectBar`. **Hapus** = `active=false` (sama dengan melepas centang "Barang aktif"): nota lama tetap, stok tidak diubah, bisa diaktifkan lagi lewat Tampilkan nonaktif → Ubah.
+- Hanya barang yang sedang tampil yang ikut terhapus. Konfirmasi menyebut nama barang dan memberi tahu kalau ada yang masih punya stok. Tanpa migrasi.
