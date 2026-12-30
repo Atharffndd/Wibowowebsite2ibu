@@ -100,7 +100,6 @@ export function PaymentList({ payments, onDeleted, batal }: { payments: Payment[
       <thead>
         <tr>
           <th>Tanggal</th>
-          <th>Metode</th>
           <th className="text-right">Jumlah</th>
           <th />
         </tr>
@@ -110,6 +109,7 @@ export function PaymentList({ payments, onDeleted, batal }: { payments: Payment[
           <tr key={p.id}>
             <td>
               {tglPendek(p.date)}
+              <div className="text-xs text-muted capitalize">{p.method}</div>
               {batal && (
                 <div>
                   <Badge tone="bad">Batal</Badge>
@@ -117,7 +117,6 @@ export function PaymentList({ payments, onDeleted, batal }: { payments: Payment[
               )}
               {p.notes && <div className="text-xs text-muted">{p.notes}</div>}
             </td>
-            <td className="capitalize">{p.method}</td>
             <td className={batal ? "num line-through text-muted" : "num"}>{num(p.amount)}</td>
             <td className="text-right">
               {!batal && (

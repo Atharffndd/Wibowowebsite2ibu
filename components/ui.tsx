@@ -124,9 +124,9 @@ export function PageHeader({ title, subtitle, actions }: { title: string; subtit
 
 export function Stat({ label, value, sub, tone }: { label: string; value: ReactNode; sub?: ReactNode; tone?: "warn" | "bad" | "good" }) {
   return (
-    <div className="bg-white rounded-xl border border-line p-4">
+    <div className="bg-white rounded-xl border border-line p-3 md:p-4 @container max-md:last:odd:col-span-2">
       <div className="text-xs text-muted">{label}</div>
-      <div className={cx("text-xl font-bold mt-1 tabular-nums", tone === "bad" && "text-red-600", tone === "warn" && "text-amber-600", tone === "good" && "text-emerald-600")}>{value}</div>
+      <div className={cx("text-[clamp(0.8rem,10cqw,1.25rem)] font-bold mt-1 tabular-nums", tone === "bad" && "text-red-600", tone === "warn" && "text-amber-600", tone === "good" && "text-emerald-600")}>{value}</div>
       {sub && <div className="text-xs text-muted mt-1">{sub}</div>}
     </div>
   );
@@ -172,7 +172,7 @@ export function Badge({ children, tone = "neutral" }: { children: ReactNode; ton
 
 export function Table({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <div className={cx("overflow-x-auto -mx-4 md:mx-0", className)}>
+    <div className={cx("overflow-x-auto -mx-2 md:mx-0", className)}>
       <table className="w-full text-sm data-table">{children}</table>
     </div>
   );

@@ -91,21 +91,21 @@ export default function PengaturanPage() {
               <Input value={f.account_name} onChange={(e) => setF({ ...f, account_name: e.target.value })} />
             </Field>
             <Table>
-              <thead>
+              <thead className="max-md:hidden">
                 <tr>
-                  <th>Bank</th>
+                  <th className="w-36">Bank</th>
                   <th>No. rekening</th>
                   <th />
                 </tr>
               </thead>
               <tbody>
                 {f.banks.map((b, i) => (
-                  <tr key={i}>
+                  <tr key={i} className="max-md:grid max-md:grid-cols-[1fr_auto] max-md:items-center max-md:[&>td]:!border-0 max-md:border-b max-md:border-line max-md:py-1 max-md:[&>td]:!py-1">
                     <td>
-                      <Input value={b.bank} onChange={(e) => setBank(i, { bank: e.target.value })} className="py-1.5" />
+                      <Input value={b.bank} onChange={(e) => setBank(i, { bank: e.target.value })} placeholder="Bank" className="py-1.5" />
                     </td>
-                    <td>
-                      <Input value={b.number} onChange={(e) => setBank(i, { number: e.target.value })} className="py-1.5" />
+                    <td className="max-md:order-last max-md:col-span-2">
+                      <Input value={b.number} onChange={(e) => setBank(i, { number: e.target.value })} placeholder="No. rekening" className="py-1.5" />
                     </td>
                     <td>
                       <Button variant="ghost" size="sm" onClick={() => setF({ ...f, banks: f.banks.filter((_, j) => j !== i) })}>

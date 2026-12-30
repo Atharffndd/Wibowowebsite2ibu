@@ -7,7 +7,7 @@ import { useAsync } from "@/lib/hooks";
 import { saveNotaCtx } from "@/lib/notaNav";
 import { addDays, num, rp, tglPendek, today } from "@/lib/format";
 import { balance, type Sale } from "@/lib/types";
-import { payStatus } from "@/components/status";
+import { payStatus, SisaHP } from "@/components/status";
 import { SelectBar, toggle } from "@/components/SelectBar";
 import { ExportNotaDialog } from "@/components/ExportNotaDialog";
 import { Button, Card, Empty, ErrorBox, Field, Input, Loading, PageHeader, Select, Table } from "@/components/ui";
@@ -154,11 +154,11 @@ export default function NotaList() {
               <tr>
                 <th className="w-10" aria-label="Pilih" />
                 <th>No. Nota</th>
-                <th>Tanggal</th>
-                <th>Pelanggan</th>
+                <th className="max-md:hidden">Tanggal</th>
+                <th className="max-md:hidden">Pelanggan</th>
                 <th className="text-right">Total</th>
-                <th className="text-right">Sisa tagihan</th>
-                <th>Status</th>
+                <th className="max-md:hidden text-right">Sisa tagihan</th>
+                <th className="max-md:hidden">Status</th>
               </tr>
             </thead>
             <tbody>
@@ -173,20 +173,28 @@ export default function NotaList() {
                     <Link href={`/nota/${s.id}`} className="text-brand font-medium hover:underline font-mono text-[13px]">
                       {s.number}
                     </Link>
+                    <div className="md:hidden">
+                      <div>{s.customer_name}</div>
+                      <div className="text-xs text-muted">{tglPendek(s.date)}</div>
+                    </div>
                   </td>
-                  <td>{tglPendek(s.date)}</td>
-                  <td>{s.customer_name}</td>
-                  <td className="num">{num(s.total)}</td>
-                  <td className="num">{s.status === "aktif" ? num(Math.max(balance(s), 0)) : "-"}</td>
-                  <td>{payStatus(s)}</td>
+                  <td className="max-md:hidden">{tglPendek(s.date)}</td>
+                  <td className="max-md:hidden">{s.customer_name}</td>
+                  <td className="num">
+                    <span className="max-md:font-semibold">{num(s.total)}</span>
+                    <SisaHP doc={s} />
+                  </td>
+                  <td className="max-md:hidden num">{s.status === "aktif" ? num(Math.max(balance(s), 0)) : "-"}</td>
+                  <td className="max-md:hidden">{payStatus(s)}</td>
                 </tr>
               ))}
             </tbody>
             <tfoot>
               <tr className="font-semibold">
-                <td colSpan={4}>Total halaman ini ({rows.length} nota)</td>
+                <td colSpan={2}>Total halaman ini ({rows.length} nota)</td>
+                <td colSpan={2} className="max-md:hidden" />
                 <td className="num">{num(total)}</td>
-                <td colSpan={2} />
+                <td colSpan={2} className="max-md:hidden" />
               </tr>
             </tfoot>
           </Table>

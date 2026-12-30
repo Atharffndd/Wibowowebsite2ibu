@@ -56,11 +56,11 @@ export default function SuratJalanList() {
             <thead>
               <tr>
                 <th>No. Surat Jalan</th>
-                <th>Tanggal</th>
-                <th>Penerima</th>
-                <th>Kendaraan</th>
-                <th>Nota</th>
-                <th>Status</th>
+                <th className="max-md:hidden">Tanggal</th>
+                <th className="max-md:hidden">Penerima</th>
+                <th className="max-md:hidden">Kendaraan</th>
+                <th className="max-md:hidden">Nota</th>
+                <th className="max-md:!text-right">Status</th>
               </tr>
             </thead>
             <tbody>
@@ -70,11 +70,15 @@ export default function SuratJalanList() {
                     <Link href={`/surat-jalan/${r.id}`} className="text-brand font-medium hover:underline font-mono text-[13px]">
                       {r.number}
                     </Link>
+                    <div className="md:hidden">
+                      <div>{r.recipient_name}</div>
+                      <div className="text-xs text-muted">{[tglPendek(r.date), r.vehicle_type, r.vehicle_number, !r.sale_id && "tanpa nota"].filter(Boolean).join(" · ")}</div>
+                    </div>
                   </td>
-                  <td>{tglPendek(r.date)}</td>
-                  <td>{r.recipient_name}</td>
-                  <td>{[r.vehicle_type, r.vehicle_number].filter(Boolean).join(" · ") || "-"}</td>
-                  <td>
+                  <td className="max-md:hidden">{tglPendek(r.date)}</td>
+                  <td className="max-md:hidden">{r.recipient_name}</td>
+                  <td className="max-md:hidden">{[r.vehicle_type, r.vehicle_number].filter(Boolean).join(" · ") || "-"}</td>
+                  <td className="max-md:hidden">
                     {r.sale_id ? (
                       <Link href={`/nota/${r.sale_id}`} className="text-brand hover:underline font-mono text-[13px]">
                         {r.sales?.number}
@@ -83,7 +87,7 @@ export default function SuratJalanList() {
                       <span className="text-muted text-xs">Tanpa nota</span>
                     )}
                   </td>
-                  <td>{r.status === "batal" ? <Badge tone="bad">Batal</Badge> : <Badge tone="good">Aktif</Badge>}</td>
+                  <td className="max-md:text-right">{r.status === "batal" ? <Badge tone="bad">Batal</Badge> : <Badge tone="good">Aktif</Badge>}</td>
                 </tr>
               ))}
             </tbody>

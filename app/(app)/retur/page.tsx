@@ -56,25 +56,19 @@ function ReturPage() {
             <thead>
               <tr>
                 <th>No.</th>
-                <th>Tanggal</th>
-                <th>Jenis</th>
-                <th>Pihak</th>
-                <th>Dokumen asal</th>
+                <th className="max-xl:hidden">Tanggal</th>
+                <th className="max-md:hidden">Jenis</th>
+                <th className="max-md:hidden">Pihak</th>
+                <th className="max-md:hidden">Dokumen asal</th>
                 <th className="text-right">Nilai</th>
                 <th />
               </tr>
             </thead>
             <tbody>
-              {data.map((r) => (
-                <tr key={r.id}>
-                  <td className="font-mono text-[13px]">{r.number}</td>
-                  <td>{tglPendek(r.date)}</td>
-                  <td>{r.kind === "sale" ? <Badge tone="info">Retur penjualan</Badge> : <Badge>Retur pembelian</Badge>}</td>
-                  <td>
-                    {r.party_name}
-                    {r.notes && <div className="text-xs text-muted">{r.notes}</div>}
-                  </td>
-                  <td>
+              {data.map((r) => {
+                const jenis = r.kind === "sale" ? <Badge tone="info">Retur penjualan</Badge> : <Badge>Retur pembelian</Badge>;
+                const asal = (
+                  <>
                     {r.sale_id && (
                       <Link href={`/nota/${r.sale_id}`} className="text-brand hover:underline">
                         {r.sales?.number}
@@ -85,15 +79,36 @@ function ReturPage() {
                         {r.purchases?.number}
                       </Link>
                     )}
+                  </>
+                );
+                return (
+                <tr key={r.id}>
+                  <td>
+                    <span className="font-mono text-xs md:text-[13px]">{r.number}</span>
+                    <div className="md:hidden">{r.party_name}</div>
+                    <div className="xl:hidden text-xs text-muted">{tglPendek(r.date)}</div>
+                    <div className="md:hidden text-xs text-muted">
+                      {(r.sale_id || r.purchase_id) && <div>dari {asal}</div>}
+                      {r.notes && <div>{r.notes}</div>}
+                      <div className="mt-1">{jenis}</div>
+                    </div>
                   </td>
+                  <td className="max-xl:hidden">{tglPendek(r.date)}</td>
+                  <td className="max-md:hidden">{jenis}</td>
+                  <td className="max-md:hidden">
+                    {r.party_name}
+                    {r.notes && <div className="text-xs text-muted">{r.notes}</div>}
+                  </td>
+                  <td className="max-md:hidden">{asal}</td>
                   <td className="num">{num(r.total)}</td>
                   <td className="text-right">
-                    <Button variant="ghost" size="sm" onClick={() => del(r)}>
+                    <Button variant="ghost" size="sm" className="max-md:!px-1" onClick={() => del(r)}>
                       Batalkan
                     </Button>
                   </td>
                 </tr>
-              ))}
+                );
+              })}
             </tbody>
           </Table>
         )}

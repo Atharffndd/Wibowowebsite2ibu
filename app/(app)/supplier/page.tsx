@@ -6,7 +6,7 @@ import { useAsync } from "@/lib/hooks";
 import { num, tglPendek } from "@/lib/format";
 import { balance, type Purchase, type Supplier } from "@/lib/types";
 import Link from "next/link";
-import { payStatus } from "@/components/status";
+import { payStatus, SisaHP } from "@/components/status";
 import { Button, Card, Empty, ErrorBox, Field, Input, Loading, Modal, PageHeader, Table, Textarea } from "@/components/ui";
 
 export default function SupplierPage() {
@@ -64,11 +64,11 @@ export default function SupplierPage() {
             <thead>
               <tr>
                 <th>Nama</th>
-                <th>Kontak</th>
-                <th>Rekening</th>
-                <th className="text-right">Total pembelian</th>
+                <th className="max-md:hidden">Kontak</th>
+                <th className="max-md:hidden">Rekening</th>
+                <th className="max-md:hidden text-right">Total pembelian</th>
                 <th className="text-right">Hutang</th>
-                <th>Terakhir</th>
+                <th className="max-md:hidden">Terakhir</th>
                 <th />
               </tr>
             </thead>
@@ -83,15 +83,21 @@ export default function SupplierPage() {
                       </button>
                       {!s.active && <span className="text-xs text-muted"> · nonaktif</span>}
                       {s.address && <div className="text-xs text-muted">{s.address}</div>}
+                      <div className="md:hidden text-xs text-muted">
+                        {[s.contact_person, s.phone].filter(Boolean).length > 0 && <div>{[s.contact_person, s.phone].filter(Boolean).join(" · ")}</div>}
+                        {s.bank_info && <div>{s.bank_info}</div>}
+                        pembelian {num(st?.total ?? 0)}
+                        {st?.last && ` · terakhir ${tglPendek(st.last)}`}
+                      </div>
                     </td>
-                    <td>
+                    <td className="max-md:hidden">
                       {s.contact_person}
                       {s.phone && <div className="text-xs text-muted">{s.phone}</div>}
                     </td>
-                    <td className="text-xs">{s.bank_info}</td>
-                    <td className="num">{num(st?.total ?? 0)}</td>
+                    <td className="max-md:hidden text-xs">{s.bank_info}</td>
+                    <td className="max-md:hidden num">{num(st?.total ?? 0)}</td>
                     <td className={"num " + ((st?.hutang ?? 0) > 0 ? "text-amber-700 font-medium" : "")}>{num(st?.hutang ?? 0)}</td>
-                    <td>{st?.last ? tglPendek(st.last) : "-"}</td>
+                    <td className="max-md:hidden">{st?.last ? tglPendek(st.last) : "-"}</td>
                     <td className="text-right">
                       <Button variant="ghost" size="sm" onClick={() => setEdit(s)}>
                         Ubah
@@ -111,10 +117,10 @@ export default function SupplierPage() {
             <thead>
               <tr>
                 <th>No.</th>
-                <th>Tanggal</th>
+                <th className="max-md:hidden">Tanggal</th>
                 <th className="text-right">Total</th>
-                <th className="text-right">Sisa</th>
-                <th>Status</th>
+                <th className="max-md:hidden text-right">Sisa</th>
+                <th className="max-md:hidden">Status</th>
               </tr>
             </thead>
             <tbody>
@@ -124,11 +130,15 @@ export default function SupplierPage() {
                     <Link href={`/barang-masuk/${p.id}`} className="text-brand hover:underline font-mono text-[13px]">
                       {p.number}
                     </Link>
+                    <div className="md:hidden text-xs text-muted">{tglPendek(p.date)}</div>
                   </td>
-                  <td>{tglPendek(p.date)}</td>
-                  <td className="num">{num(p.total)}</td>
-                  <td className="num">{num(Math.max(balance(p), 0))}</td>
-                  <td>{payStatus(p)}</td>
+                  <td className="max-md:hidden">{tglPendek(p.date)}</td>
+                  <td className="num">
+                    {num(p.total)}
+                    <SisaHP doc={p} />
+                  </td>
+                  <td className="max-md:hidden num">{num(Math.max(balance(p), 0))}</td>
+                  <td className="max-md:hidden">{payStatus(p)}</td>
                 </tr>
               ))}
             </tbody>

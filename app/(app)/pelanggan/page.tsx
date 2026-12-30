@@ -78,9 +78,9 @@ export default function PelangganPage() {
             <thead>
               <tr>
                 <th>Nama</th>
-                <th>Telepon</th>
-                <th className="text-right">Jml nota</th>
-                <th className="text-right">Total belanja</th>
+                <th className="max-md:hidden">Telepon</th>
+                <th className="max-md:hidden text-right">Jml nota</th>
+                <th className="max-md:hidden text-right">Total belanja</th>
                 <th className="text-right">Tagihan</th>
                 <th />
               </tr>
@@ -95,11 +95,15 @@ export default function PelangganPage() {
                         {c.name}
                       </Link>
                       {!c.active && <span className="text-xs text-muted"> · nonaktif</span>}
-                      {c.address && <div className="text-xs text-muted truncate max-w-64">{c.address}</div>}
+                      {c.address && <div className="text-xs text-muted truncate max-w-64 max-md:whitespace-normal">{c.address}</div>}
+                      <div className="md:hidden text-xs text-muted">
+                        {c.phone && <div>{c.phone}</div>}
+                        {st?.count ?? 0} nota · belanja {num(st?.omzet ?? 0)}
+                      </div>
                     </td>
-                    <td>{c.phone || "-"}</td>
-                    <td className="num">{st?.count ?? 0}</td>
-                    <td className="num">{num(st?.omzet ?? 0)}</td>
+                    <td className="max-md:hidden">{c.phone || "-"}</td>
+                    <td className="max-md:hidden num">{st?.count ?? 0}</td>
+                    <td className="max-md:hidden num">{num(st?.omzet ?? 0)}</td>
                     <td className={"num " + ((st?.piutang ?? 0) > 0 ? "text-amber-700 font-medium" : "")}>{num(st?.piutang ?? 0)}</td>
                     <td className="text-right">
                       <Button variant="ghost" size="sm" onClick={() => setEdit(c)}>

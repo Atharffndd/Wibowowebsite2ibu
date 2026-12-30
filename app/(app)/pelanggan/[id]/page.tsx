@@ -9,7 +9,7 @@ import { num, tglPendek } from "@/lib/format";
 import { balance, type Customer, type Product, type Sale } from "@/lib/types";
 import { CustomerModal } from "@/components/CustomerModal";
 import { ProductSearch } from "@/components/ItemsEditor";
-import { payStatus } from "@/components/status";
+import { payStatus, SisaHP } from "@/components/status";
 import { Button, Card, ErrorBox, Loading, NumInput, PageHeader, Select, Stat, Table } from "@/components/ui";
 
 type CP = { id: string; product_id: string; unit: string; price: number; products: { name: string } };
@@ -93,16 +93,16 @@ export default function CustomerDetail() {
         <Stat label="Jumlah nota" value={num(stats.count)} />
         <Stat label="Transaksi terakhir" value={stats.last ? tglPendek(stats.last) : "-"} />
       </div>
-      <div className="grid xl:grid-cols-2 gap-4 items-start">
+      <div className="grid 2xl:grid-cols-2 gap-4 items-start">
         <Card title="Riwayat nota">
           <Table>
             <thead>
               <tr>
                 <th>No.</th>
-                <th>Tanggal</th>
+                <th className="max-md:hidden">Tanggal</th>
                 <th className="text-right">Total</th>
-                <th className="text-right">Sisa</th>
-                <th>Status</th>
+                <th className="max-md:hidden text-right">Sisa</th>
+                <th className="max-md:hidden">Status</th>
               </tr>
             </thead>
             <tbody>
@@ -112,11 +112,15 @@ export default function CustomerDetail() {
                     <Link href={`/nota/${s.id}`} className="text-brand hover:underline font-mono text-[13px]">
                       {s.number}
                     </Link>
+                    <div className="md:hidden text-xs text-muted">{tglPendek(s.date)}</div>
                   </td>
-                  <td>{tglPendek(s.date)}</td>
-                  <td className="num">{num(s.total)}</td>
-                  <td className="num">{s.status === "aktif" ? num(Math.max(balance(s), 0)) : "-"}</td>
-                  <td>{payStatus(s)}</td>
+                  <td className="max-md:hidden">{tglPendek(s.date)}</td>
+                  <td className="num">
+                    {num(s.total)}
+                    <SisaHP doc={s} />
+                  </td>
+                  <td className="max-md:hidden num">{s.status === "aktif" ? num(Math.max(balance(s), 0)) : "-"}</td>
+                  <td className="max-md:hidden">{payStatus(s)}</td>
                 </tr>
               ))}
               {sales.length === 0 && (

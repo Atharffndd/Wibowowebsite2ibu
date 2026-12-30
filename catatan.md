@@ -249,3 +249,10 @@ Ambil definisi terbaru: `select pg_get_functiondef('public.save_sale(jsonb)'::re
 ## Pembaruan 30 Des 2026: pilih beberapa barang lalu hapus di Barang & Harga (permintaan pemilik)
 - `app/(app)/barang/page.tsx` memakai `SelectBar`. **Hapus** = `active=false` (sama dengan melepas centang "Barang aktif"): nota lama tetap, stok tidak diubah, bisa diaktifkan lagi lewat Tampilkan nonaktif → Ubah.
 - Hanya barang yang sedang tampil yang ikut terhapus. Konfirmasi menyebut nama barang dan memberi tahu kalau ada yang masih punya stok. Tanpa migrasi.
+
+## Pembaruan 30 Des 2026: tampilan rapi di HP, iPad, laptop (pilihan pemilik)
+- **HP (< 768px):** daftar tidak digeser ke samping. Kolom rincian disembunyikan (`max-md:hidden`) dan isinya pindah ke bawah nama/nomor (`md:hidden`), pola yang sama dengan Tagihan Pelanggan. Status + sisa di bawah total: `SisaHP` di `components/status.tsx`. Kolom baru di tabel daftar harus mengikuti pola ini.
+- **iPad (< 1280px):** jarak kolom lebih rapat dan judul kolom boleh dua baris (`app/globals.css`). Riwayat pelanggan & barang baru berdampingan di layar ≥ 1536px.
+- **Semua layar:** judul kolom angka rata kanan; angka di kartu `Stat` mengecil mengikuti lebar kartu supaya tetap satu baris.
+- `.data-table` di `globals.css` tidak berada di layer Tailwind, jadi mengalahkan utility biasa: untuk padding/white-space/text-align pakai `!`.
+- Nota & Surat Jalan cetak tidak diubah. Tanpa migrasi.

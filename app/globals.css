@@ -47,6 +47,11 @@ body {
   }
 }
 
+/* garis baris tetap utuh di bawah kolom yang menempel (sticky) */
+.data-table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
 .data-table th {
   text-align: left;
   font-weight: 600;
@@ -58,10 +63,24 @@ body {
   border-bottom: 1px solid var(--color-line);
   white-space: nowrap;
 }
+.data-table th.text-right {
+  text-align: right;
+}
 .data-table td {
   padding: 0.55rem 0.75rem;
   border-bottom: 1px solid var(--color-line);
   vertical-align: middle;
+}
+/* HP & iPad: kolom lebih rapat, judul boleh dua baris, supaya tabel tidak perlu digeser */
+@media (max-width: 1279px) {
+  .data-table th {
+    white-space: normal;
+  }
+  .data-table th,
+  .data-table td {
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+  }
 }
 .data-table tbody tr:hover {
   background: #f8fafc;

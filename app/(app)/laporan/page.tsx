@@ -150,39 +150,45 @@ export default function LaporanPage() {
                   <thead>
                     <tr>
                       <th>{groupLabel}</th>
-                      {group === "product" && <th className="text-right">Qty</th>}
-                      <th className="text-right">Nota</th>
+                      {group === "product" && <th className="max-md:hidden text-right">Qty</th>}
+                      <th className="max-md:hidden text-right">Nota</th>
                       <th className="text-right">Penjualan</th>
-                      <th className="text-right">HPP</th>
+                      <th className="max-md:hidden text-right">HPP</th>
                       <th className="text-right">Laba kotor</th>
-                      <th className="text-right">Margin</th>
-                      <th className="text-right">Porsi</th>
+                      <th className="max-md:hidden text-right">Margin</th>
+                      <th className="max-md:hidden text-right">Porsi</th>
                     </tr>
                   </thead>
                   <tbody>
                     {rows.map((r) => (
                       <tr key={r.key}>
-                        <td>{r.label}</td>
-                        {group === "product" && <td className="num">{qty(r.qty)}</td>}
-                        <td className="num">{r.invoices}</td>
+                        <td>
+                          {r.label}
+                          <div className="md:hidden text-xs text-muted">
+                            {group === "product" && `${qty(r.qty)} terjual · `}
+                            {r.invoices} nota · margin {r.revenue ? ((r.profit / r.revenue) * 100).toFixed(1) : "0"}%
+                          </div>
+                        </td>
+                        {group === "product" && <td className="max-md:hidden num">{qty(r.qty)}</td>}
+                        <td className="max-md:hidden num">{r.invoices}</td>
                         <td className="num">{num(r.revenue)}</td>
-                        <td className="num">{num(r.cogs)}</td>
+                        <td className="max-md:hidden num">{num(r.cogs)}</td>
                         <td className={cx("num font-medium", r.profit < 0 && "text-red-600")}>{num(r.profit)}</td>
-                        <td className="num">{r.revenue ? ((r.profit / r.revenue) * 100).toFixed(1) : "0"}%</td>
-                        <td className="num">{tot.revenue ? ((r.revenue / tot.revenue) * 100).toFixed(1) : "0"}%</td>
+                        <td className="max-md:hidden num">{r.revenue ? ((r.profit / r.revenue) * 100).toFixed(1) : "0"}%</td>
+                        <td className="max-md:hidden num">{tot.revenue ? ((r.revenue / tot.revenue) * 100).toFixed(1) : "0"}%</td>
                       </tr>
                     ))}
                   </tbody>
                   <tfoot>
                     <tr className="font-bold">
                       <td>Total</td>
-                      {group === "product" && <td />}
-                      <td className="num">{totalInvoices ?? ""}</td>
+                      {group === "product" && <td className="max-md:hidden" />}
+                      <td className="max-md:hidden num">{totalInvoices ?? ""}</td>
                       <td className="num">{num(tot.revenue)}</td>
-                      <td className="num">{num(tot.cogs)}</td>
+                      <td className="max-md:hidden num">{num(tot.cogs)}</td>
                       <td className="num">{num(tot.profit)}</td>
-                      <td className="num">{margin.toFixed(1)}%</td>
-                      <td className="num">100%</td>
+                      <td className="max-md:hidden num">{margin.toFixed(1)}%</td>
+                      <td className="max-md:hidden num">100%</td>
                     </tr>
                   </tfoot>
                 </Table>

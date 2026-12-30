@@ -56,17 +56,18 @@ export default function ProductDetail() {
         <Stat label={`HPP rata-rata / ${p.base_unit}`} value={`Rp ${num(p.avg_cost)}`} sub={`Nilai stok: Rp ${num(Number(p.avg_cost) * Number(p.stock_total))}`} />
       </div>
 
-      <div className="grid xl:grid-cols-[1fr_380px] gap-4 items-start">
+      <div className="grid 2xl:grid-cols-[1fr_380px] gap-4 items-start">
         <Card title="Riwayat mutasi stok (barang masuk & keluar)">
           <Table>
             <thead>
               <tr>
-                <th>Tanggal</th>
+                <th className="max-md:hidden">Tanggal</th>
                 <th>Jenis</th>
-                <th>Gudang</th>
-                <th className="text-right">Masuk</th>
-                <th className="text-right">Keluar</th>
-                <th className="text-right">Harga / {p.base_unit}</th>
+                <th className="max-md:hidden">Gudang</th>
+                <th className="max-md:hidden text-right">Masuk</th>
+                <th className="max-md:hidden text-right">Keluar</th>
+                <th className="max-md:hidden text-right">Harga / {p.base_unit}</th>
+                <th className="md:hidden text-right">Jumlah</th>
               </tr>
             </thead>
             <tbody>
@@ -76,7 +77,7 @@ export default function ProductDetail() {
                 const price = m.unit_price ?? m.unit_cost;
                 return (
                   <tr key={m.id}>
-                    <td>{tglPendek(m.date)}</td>
+                    <td className="max-md:hidden">{tglPendek(m.date)}</td>
                     <td>
                       {link ? (
                         <Link href={link} className="text-brand hover:underline">
@@ -85,18 +86,27 @@ export default function ProductDetail() {
                       ) : (
                         MOVEMENT_LABEL[m.type] ?? m.type
                       )}
+                      <div className="md:hidden text-xs text-muted">
+                        {tglPendek(m.date)} · {whName(m.warehouse_id)}
+                      </div>
                       {m.notes && <div className="text-xs text-muted">{m.notes}</div>}
                     </td>
-                    <td>{whName(m.warehouse_id)}</td>
-                    <td className="num text-emerald-700">{q > 0 ? stokText(q, p) : ""}</td>
-                    <td className="num text-red-700">{q < 0 ? stokText(-q, p) : ""}</td>
-                    <td className="num">{price != null ? num(price) : "-"}</td>
+                    <td className="max-md:hidden">{whName(m.warehouse_id)}</td>
+                    <td className="max-md:hidden num text-emerald-700">{q > 0 ? stokText(q, p) : ""}</td>
+                    <td className="max-md:hidden num text-red-700">{q < 0 ? stokText(-q, p) : ""}</td>
+                    <td className="max-md:hidden num">{price != null ? num(price) : "-"}</td>
+                    <td className="md:hidden num">
+                      <span className={q > 0 ? "text-emerald-700" : "text-red-700"}>
+                        {q > 0 ? "+" : "−"} {stokText(Math.abs(q), p)}
+                      </span>
+                      {price != null && <div className="text-xs text-muted">@ {num(price)}</div>}
+                    </td>
                   </tr>
                 );
               })}
               {mv.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="text-center text-muted py-6">
+                  <td colSpan={7} className="text-center text-muted py-6">
                     Belum ada mutasi.
                   </td>
                 </tr>

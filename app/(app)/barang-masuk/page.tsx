@@ -7,7 +7,7 @@ import { useAsync } from "@/lib/hooks";
 import { addDays, num, qty, tglPendek, today } from "@/lib/format";
 import { NO_REF, balance, type Purchase, type SaleItem } from "@/lib/types";
 import { useApp } from "@/components/AppContext";
-import { payStatus } from "@/components/status";
+import { payStatus, SisaHP } from "@/components/status";
 import { Button, Card, Empty, ErrorBox, Field, Input, Loading, PageHeader, Table } from "@/components/ui";
 
 type Row = Purchase & { purchase_items: SaleItem[] };
@@ -63,12 +63,12 @@ export default function BarangMasukList() {
             <thead>
               <tr>
                 <th>No.</th>
-                <th>Tanggal</th>
+                <th className="hidden md:table-cell">Tanggal</th>
                 <th className="hidden md:table-cell">Supplier</th>
                 <th className="hidden xl:table-cell">Gudang</th>
                 <th className="text-right">Total</th>
-                <th className="text-right">Sisa hutang</th>
-                <th>Status</th>
+                <th className="hidden md:table-cell text-right">Sisa hutang</th>
+                <th className="hidden md:table-cell">Status</th>
                 <th />
               </tr>
             </thead>
@@ -77,22 +77,27 @@ export default function BarangMasukList() {
                 <Fragment key={p.id}>
                 <tr>
                   <td>
-                    <Link href={`/barang-masuk/${p.id}`} className="text-brand font-medium hover:underline font-mono text-[13px]">
+                    <Link href={`/barang-masuk/${p.id}`} className="text-brand font-medium hover:underline font-mono text-xs md:text-[13px]">
                       {p.number}
                     </Link>
                     <div className="md:hidden">{p.supplier_name || "-"}</div>
                     {p.supplier_ref && <div className="text-xs text-muted">{p.supplier_ref === NO_REF ? "tanpa faktur" : `faktur ${p.supplier_ref}`}</div>}
+                    <div className="md:hidden text-xs text-muted">{tglPendek(p.date)}</div>
                   </td>
-                  <td>{tglPendek(p.date)}</td>
+                  <td className="hidden md:table-cell">{tglPendek(p.date)}</td>
                   <td className="hidden md:table-cell">{p.supplier_name || "-"}</td>
                   <td className="hidden xl:table-cell">{wh(p.warehouse_id)}</td>
-                  <td className="num">{num(p.total)}</td>
-                  <td className="num">{p.status === "aktif" ? num(Math.max(balance(p), 0)) : "-"}</td>
-                  <td>{payStatus(p)}</td>
+                  <td className="num">
+                    <span className="max-md:font-semibold">{num(p.total)}</span>
+                    <SisaHP doc={p} />
+                  </td>
+                  <td className="hidden md:table-cell num">{p.status === "aktif" ? num(Math.max(balance(p), 0)) : "-"}</td>
+                  <td className="hidden md:table-cell">{payStatus(p)}</td>
                   <td className="sticky right-0 bg-white text-right">
                     <Button
                       variant="secondary"
                       size="sm"
+                      className="max-md:!px-2"
                       aria-expanded={open.includes(p.id)}
                       onClick={() => setOpen((o) => (o.includes(p.id) ? o.filter((x) => x !== p.id) : [...o, p.id]))}
                     >

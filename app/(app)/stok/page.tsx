@@ -118,12 +118,12 @@ export default function StokPage() {
                 <tr>
                   <th>Barang</th>
                   {warehouses.map((w) => (
-                    <th key={w.id} className="text-right">
+                    <th key={w.id} className="max-md:hidden text-right">
                       {w.name}
                     </th>
                   ))}
                   <th className="text-right">Total</th>
-                  <th className="text-right">Nilai (HPP)</th>
+                  <th className="max-md:hidden text-right">Nilai (HPP)</th>
                 </tr>
               </thead>
               <tbody>
@@ -136,19 +136,21 @@ export default function StokPage() {
                           {p.name}
                         </Link>{" "}
                         {low && <Badge tone="warn">min {stokText(p.min_stock, p)}</Badge>}
+                        <div className="md:hidden text-xs text-muted">{warehouses.map((w) => `${w.code}: ${stokText(data?.map[p.id]?.[w.id] ?? 0, p)}`).join(" · ")}</div>
                       </td>
                       {warehouses.map((w) => {
                         const v = data?.map[p.id]?.[w.id] ?? 0;
                         return (
-                          <td key={w.id} className={cx("num", v < 0 && "text-amber-600 font-medium")}>
+                          <td key={w.id} className={cx("max-md:hidden num", v < 0 && "text-amber-600 font-medium")}>
                             {stokText(v, p)}
                           </td>
                         );
                       })}
                       <td className="num font-semibold">
                         {stokText(p.stock_total, p)}
+                        <div className="md:hidden text-xs font-normal text-muted">Rp {num(Number(p.stock_total) * Number(p.avg_cost))}</div>
                       </td>
-                      <td className="num">{num(Number(p.stock_total) * Number(p.avg_cost))}</td>
+                      <td className="max-md:hidden num">{num(Number(p.stock_total) * Number(p.avg_cost))}</td>
                     </tr>
                   );
                 })}
@@ -232,13 +234,14 @@ function Movements({ products }: { products: Product[] }) {
         <Table>
           <thead>
             <tr>
-              <th>Tanggal</th>
+              <th className="max-md:hidden">Tanggal</th>
               <th>Barang</th>
-              <th>Jenis</th>
-              <th>Gudang</th>
-              <th className="text-right">Masuk</th>
-              <th className="text-right">Keluar</th>
-              <th className="text-right">Harga beli/jual</th>
+              <th className="max-md:hidden">Jenis</th>
+              <th className="max-md:hidden">Gudang</th>
+              <th className="max-md:hidden text-right">Masuk</th>
+              <th className="max-md:hidden text-right">Keluar</th>
+              <th className="max-md:hidden text-right">Harga beli/jual</th>
+              <th className="md:hidden text-right">Jumlah</th>
             </tr>
           </thead>
           <tbody>
@@ -248,16 +251,28 @@ function Movements({ products }: { products: Product[] }) {
               const price = m.unit_price ?? m.unit_cost;
               return (
                 <tr key={m.id}>
-                  <td>{tglPendek(m.date)}</td>
-                  <td>{m.products?.name}</td>
+                  <td className="max-md:hidden">{tglPendek(m.date)}</td>
                   <td>
+                    {m.products?.name}
+                    <div className="md:hidden text-xs text-muted">
+                      {tglPendek(m.date)} · {MOVEMENT_LABEL[m.type] ?? m.type} · {warehouses.find((w) => w.id === m.warehouse_id)?.code}
+                      {m.notes && <div>{m.notes}</div>}
+                    </div>
+                  </td>
+                  <td className="max-md:hidden">
                     {MOVEMENT_LABEL[m.type] ?? m.type}
                     {m.notes && <div className="text-xs text-muted">{m.notes}</div>}
                   </td>
-                  <td>{warehouses.find((w) => w.id === m.warehouse_id)?.name}</td>
-                  <td className="num text-emerald-700">{q > 0 ? stokText(q, p) : ""}</td>
-                  <td className="num text-red-700">{q < 0 ? stokText(-q, p) : ""}</td>
-                  <td className="num">{price != null ? num(price) : "-"}</td>
+                  <td className="max-md:hidden">{warehouses.find((w) => w.id === m.warehouse_id)?.name}</td>
+                  <td className="max-md:hidden num text-emerald-700">{q > 0 ? stokText(q, p) : ""}</td>
+                  <td className="max-md:hidden num text-red-700">{q < 0 ? stokText(-q, p) : ""}</td>
+                  <td className="max-md:hidden num">{price != null ? num(price) : "-"}</td>
+                  <td className="md:hidden num">
+                    <span className={q > 0 ? "text-emerald-700" : "text-red-700"}>
+                      {q > 0 ? "+" : "−"} {stokText(Math.abs(q), p)}
+                    </span>
+                    {price != null && <div className="text-xs text-muted">@ {num(price)}</div>}
+                  </td>
                 </tr>
               );
             })}

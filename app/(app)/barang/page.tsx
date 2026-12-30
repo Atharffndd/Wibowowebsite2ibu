@@ -225,8 +225,8 @@ export default function BarangPage() {
               <tr>
                 <th className="w-10" aria-label="Pilih" />
                 <th>Barang</th>
-                <th>Satuan & harga jual</th>
-                <th className="text-right">HPP / sat. dasar</th>
+                <th className="max-md:hidden">Satuan & harga jual</th>
+                <th className="max-md:hidden text-right">HPP / sat. dasar</th>
                 <th className="text-right">Stok</th>
                 <th />
               </tr>
@@ -234,6 +234,27 @@ export default function BarangPage() {
             <tbody>
               {rows.map((p) => {
                 const low = Number(p.min_stock) > 0 && Number(p.stock_total) <= Number(p.min_stock);
+                const harga = (
+                  <>
+                    {(p.product_units ?? [])
+                      .slice()
+                      .sort((a, b) => Number(a.factor) - Number(b.factor))
+                      .map((u) => (
+                        <div key={u.unit} className="md:whitespace-nowrap">
+                          <span className="inline-block min-w-12 font-medium">{u.unit}</span>
+                          {Number(u.factor) !== 1 && <span className="text-xs text-muted"> ({qty(u.factor)} {p.base_unit}) </span>}
+                          <span className="tabular-nums">
+                            {num(Number(u.price_wholesale) || Number(u.price_retail))}
+                          </span>
+                        </div>
+                      ))}
+                    {peringatanEceran(p.product_units ?? []).map((t) => (
+                      <div key={t} className="text-xs text-amber-700">
+                        {t}
+                      </div>
+                    ))}
+                  </>
+                );
                 return (
                   <tr key={p.id} className={!p.active ? "opacity-50" : picked.has(p.id) ? "bg-red-50" : ""}>
                     <td className="!p-0">
@@ -241,7 +262,7 @@ export default function BarangPage() {
                         <input type="checkbox" checked={p.active && picked.has(p.id)} disabled={busy || !p.active} onChange={() => setPicked((s) => toggle(s, p.id))} aria-label={`Pilih ${p.name}`} />
                       </label>
                     </td>
-                    <td className="min-w-44">
+                    <td className="md:min-w-44">
                       <Link href={`/barang/${p.id}`} className="font-medium text-brand hover:underline">
                         {p.name}
                       </Link>
@@ -249,29 +270,15 @@ export default function BarangPage() {
                         {[p.sku, p.category_name].filter(Boolean).join(" · ")}
                         {!p.active && " · nonaktif"}
                       </div>
+                      <div className="md:hidden mt-0.5 text-xs">{harga}</div>
                     </td>
-                    <td>
-                      {(p.product_units ?? [])
-                        .slice()
-                        .sort((a, b) => Number(a.factor) - Number(b.factor))
-                        .map((u) => (
-                          <div key={u.unit} className="whitespace-nowrap">
-                            <span className="inline-block min-w-12 font-medium">{u.unit}</span>
-                            {Number(u.factor) !== 1 && <span className="text-xs text-muted"> ({qty(u.factor)} {p.base_unit}) </span>}
-                            <span className="tabular-nums">
-                              {num(Number(u.price_wholesale) || Number(u.price_retail))}
-                            </span>
-                          </div>
-                        ))}
-                      {peringatanEceran(p.product_units ?? []).map((t) => (
-                        <div key={t} className="text-xs text-amber-700">
-                          {t}
-                        </div>
-                      ))}
+                    <td className="max-md:hidden">
+                      {harga}
                     </td>
-                    <td className="num">{num(p.avg_cost)}</td>
-                    <td className="num">
+                    <td className="max-md:hidden num">{num(p.avg_cost)}</td>
+                    <td className="num max-md:!whitespace-normal">
                       {stokText(p.stock_total, p)} {low && <Badge tone="warn">menipis</Badge>}
+                      <div className="md:hidden text-xs text-muted">HPP {num(p.avg_cost)}</div>
                     </td>
                     <td className="text-right">
                       <Button size="sm" variant="ghost" onClick={() => setEdit(p)}>
@@ -419,13 +426,13 @@ function ProductModal({ product, cats, onClose, onSaved }: { product: Product | 
                   return (
                     <tr key={i}>
                       <td>
-                        <Input value={u.unit} onChange={(e) => setU(i, { unit: e.target.value })} onBlur={() => setU(i, { unit: normalizeUnit(u.unit) })} className="py-1.5 min-w-20" placeholder="dus" />
+                        <Input value={u.unit} onChange={(e) => setU(i, { unit: e.target.value })} onBlur={() => setU(i, { unit: normalizeUnit(u.unit) })} className="py-1.5 min-w-16 md:min-w-20" placeholder="dus" />
                       </td>
                       <td>
-                        <NumInput value={isBase ? 1 : u.factor} disabled={isBase} onChange={(n) => setU(i, { factor: n })} className="py-1.5 min-w-20" />
+                        <NumInput value={isBase ? 1 : u.factor} disabled={isBase} onChange={(n) => setU(i, { factor: n })} className="py-1.5 min-w-16 md:min-w-20" />
                       </td>
                       <td>
-                        <NumInput value={u.price_wholesale} onChange={(n) => setU(i, { price_wholesale: n, price_retail: n })} className="py-1.5 min-w-28" />
+                        <NumInput value={u.price_wholesale} onChange={(n) => setU(i, { price_wholesale: n, price_retail: n })} className="py-1.5 min-w-24 md:min-w-28" />
                       </td>
                       <td>
                         {!isBase && (

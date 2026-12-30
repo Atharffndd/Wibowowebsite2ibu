@@ -128,7 +128,7 @@ export function Outstanding({ kind }: { kind: "sale" | "purchase" }) {
                 <th className="hidden md:table-cell">Tanggal</th>
                 <th className="hidden md:table-cell">{isSale ? "Pelanggan" : "Supplier"}</th>
                 <th className="hidden md:table-cell">Jatuh tempo</th>
-                <th className="hidden lg:table-cell text-right">Total</th>
+                <th className="hidden xl:table-cell text-right">Total</th>
                 <th className="hidden md:table-cell text-right">Sisa</th>
                 <th className="sticky right-0 bg-white text-right">
                   <span className="md:hidden">Sisa</span>
@@ -157,7 +157,7 @@ export function Outstanding({ kind }: { kind: "sale" | "purchase" }) {
                     <td className="hidden md:table-cell">
                       {r.due_date ? tglPendek(r.due_date) : "-"} {late > 0 && <Badge tone="bad">telat {late} hari</Badge>}
                     </td>
-                    <td className="num hidden lg:table-cell">{num(r.total)}</td>
+                    <td className="num hidden xl:table-cell">{num(r.total)}</td>
                     <td className="num hidden md:table-cell font-semibold">{num(balance(r))}</td>
                     <td className="sticky right-0 bg-white text-right">
                       <div className="md:hidden mb-1 font-semibold tabular-nums">{num(balance(r))}</div>

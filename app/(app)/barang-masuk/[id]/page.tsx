@@ -85,24 +85,29 @@ export default function PurchaseDetail() {
           <Table>
             <thead>
               <tr>
-                <th>#</th>
+                <th className="max-md:hidden">#</th>
                 <th>Barang</th>
-                <th>Gudang</th>
-                <th className="text-right">Jumlah</th>
-                <th>Satuan</th>
-                <th className="text-right">Harga beli</th>
+                <th className="max-md:hidden">Gudang</th>
+                <th className="max-md:hidden text-right">Jumlah</th>
+                <th className="max-md:hidden">Satuan</th>
+                <th className="max-md:hidden text-right">Harga beli</th>
                 <th className="text-right">Subtotal</th>
               </tr>
             </thead>
             <tbody>
               {items.map((it, i) => (
                 <tr key={it.id}>
-                  <td>{i + 1}</td>
-                  <td>{it.name}</td>
-                  <td>{whName(it.warehouse_id ?? p.warehouse_id)}</td>
-                  <td className="num">{qty(it.qty)}</td>
-                  <td>{it.unit}</td>
-                  <td className="num">{num(it.price)}</td>
+                  <td className="max-md:hidden">{i + 1}</td>
+                  <td>
+                    {it.name}
+                    <div className="md:hidden text-xs text-muted">
+                      {qty(it.qty)} {it.unit} × {num(it.price)} · {whName(it.warehouse_id ?? p.warehouse_id)}
+                    </div>
+                  </td>
+                  <td className="max-md:hidden">{whName(it.warehouse_id ?? p.warehouse_id)}</td>
+                  <td className="max-md:hidden num">{qty(it.qty)}</td>
+                  <td className="max-md:hidden">{it.unit}</td>
+                  <td className="max-md:hidden num">{num(it.price)}</td>
                   <td className="num">{num(it.subtotal)}</td>
                 </tr>
               ))}
@@ -110,18 +115,21 @@ export default function PurchaseDetail() {
             <tfoot className="font-medium">
               {Number(p.discount) > 0 && (
                 <tr>
-                  <td colSpan={6} className="text-right">Diskon</td>
+                  <td colSpan={5} className="max-md:hidden" />
+                  <td className="text-right">Diskon</td>
                   <td className="num">-{num(p.discount)}</td>
                 </tr>
               )}
               {Number(p.shipping) > 0 && (
                 <tr>
-                  <td colSpan={6} className="text-right">Ongkir</td>
+                  <td colSpan={5} className="max-md:hidden" />
+                  <td className="text-right">Ongkir</td>
                   <td className="num">{num(p.shipping)}</td>
                 </tr>
               )}
               <tr className="font-bold">
-                <td colSpan={6} className="text-right">TOTAL</td>
+                <td colSpan={5} className="max-md:hidden" />
+                <td className="text-right">TOTAL</td>
                 <td className="num">{num(p.total)}</td>
               </tr>
             </tfoot>

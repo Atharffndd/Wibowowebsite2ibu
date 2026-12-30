@@ -151,7 +151,7 @@ export default function Dashboard() {
                 <Table>
                   <thead>
                     <tr>
-                      <th>#</th>
+                      <th className="max-md:hidden">#</th>
                       <th>Barang</th>
                       <th className="text-right">Jumlah</th>
                       <th className="text-right">Omzet</th>
@@ -160,7 +160,7 @@ export default function Dashboard() {
                   <tbody>
                     {top.map((p, i) => (
                       <tr key={p.product_id + p.unit}>
-                        <td>{i + 1}</td>
+                        <td className="max-md:hidden">{i + 1}</td>
                         <td>
                           <Link href={`/barang/${p.product_id}`} className="text-brand hover:underline">{p.name}</Link>
                           <div className="text-xs text-muted">{p.nota} nota</div>
