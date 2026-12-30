@@ -36,6 +36,7 @@ export default function PurchaseDetail() {
   const whName = (id: string) => warehouses.find((w) => w.id === id)?.name ?? "-";
 
   async function cancel() {
+    if (Number(p.return_amount) > 0) return alert("Barang Masuk ini masih punya retur. Batalkan returnya dulu di menu Retur, supaya stoknya tidak terhitung dua kali.");
     if (!confirm(`Batalkan ${p.number}? Stok yang masuk akan dikurangi kembali${Number(p.paid_amount) > 0 ? ` dan pembayaran ${rp(p.paid_amount)} ikut batal` : ""}.`)) return;
     const { error } = await sb().rpc("cancel_document", { p_kind: "purchase", p_id: p.id });
     if (error) alert(error.message);

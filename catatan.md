@@ -239,3 +239,9 @@ Ambil definisi terbaru: `select pg_get_functiondef('public.save_sale(jsonb)'::re
 - **Daftar Nota** (`app/(app)/nota/page.tsx`): centang beberapa nota (atau semua di halaman itu, maks 50) lalu **Hapus**. Artinya sama dengan **Batalkan**: memanggil `cancel_document` per nota, stok kembali, pembayaran ikut batal, catatan tetap ada. Nota batal dan nota yang sudah ada retur (`return_amount` > 0) tidak bisa dicentang, karena stok returnya sudah kembali. Surat Jalan tidak ikut batal; konfirmasi memberi tahu. Data dibaca ulang sebelum konfirmasi.
 - **Barang di form** (`ItemsEditor`: Nota, Barang Masuk, Retur, Surat Jalan tanpa nota): centang beberapa barang lalu **Hapus**; baru berlaku saat dokumen disimpan. Nota lama tetap terkunci.
 - Bilah bersama: `components/SelectBar.tsx`. Tanpa migrasi.
+
+## Pembaruan 30 Des 2026: stok retur tidak terhitung dua kali (permintaan pemilik)
+- Migrasi `0018_retur_tidak_dobel` (dijalankan untuk `public` dan `kios`); hanya fungsi, data tidak disentuh. Berlaku untuk nota (retur penjualan) dan Barang Masuk (retur pembelian).
+- `cancel_document` **menolak** dokumen yang masih punya retur aktif: batalkan returnya dulu di menu Retur. Tombol Batalkan memberi tahu sebelum konfirmasi.
+- `save_return` menolak dokumen yang sudah batal.
+- `cek_retur` (dipanggil `save_return`, `save_sale_ex`, `save_purchase_ex`): total retur per barang tidak boleh melebihi isi dokumen, baik karena retur berulang maupun karena dokumen diubah setelah diretur.
